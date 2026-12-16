@@ -332,8 +332,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   #rail button,.mini #rail button{flex-direction:column;gap:3px;padding:7px 4px;font-size:11.5px;justify-content:center}.mini #rail button span{display:inline}#rail button[aria-current=true]::before{display:none}#rail .out{display:none}
   #top{background:var(--card)}#top .btn.top{display:inline-block}#main{padding-left:14px}#scope{margin:0 0 16px;top:58px}
 }
-#pvbar{flex-wrap:nowrap;gap:8px}#pvbar .seg button{padding:6px 6.5px;font-size:12.5px}#pvbar .seg:last-child{flex:none}#pvbar .seg:first-child{flex-wrap:wrap}
-@media(max-width:860px){#pvbar .seg:first-child{flex-wrap:nowrap;min-width:0}#stage{height:38vh}}
+#pvbar{flex-wrap:nowrap;gap:8px}#pvbar .seg button{padding:6px 6.5px;font-size:12.5px}#pvbar .seg.zf{flex:none}#pvbar .seg.vw{flex-wrap:wrap}
+@media(max-width:860px){#pvbar .seg.vw{flex-wrap:nowrap;min-width:0}#stage{height:38vh}}
 
 /* pannello ridimensionabile */
 @media(min-width:861px){#canvas{grid-area:2/2}#main{grid-area:2/3}#app.drag{transition:none;cursor:col-resize;user-select:none}#app.drag iframe{pointer-events:none}}
@@ -384,6 +384,9 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 #ask{border:0;border-radius:18px;padding:22px;max-width:520px;width:92vw;background:var(--card);color:var(--ink);box-shadow:var(--sh2)}#ask::backdrop{background:#0006}
 #ask h2{margin:0 0 6px}.askl{display:grid;gap:8px;margin:14px 0}.askl button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 13px;cursor:pointer}
 .askl button:hover{border-color:var(--p2)}.askl button.pri{box-shadow:inset 0 0 0 1.5px var(--p2)}.askl small{color:var(--mut)}#ask .end{display:flex;justify-content:flex-end}.shr{color:var(--p2)}
+
+.cru{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}.cru>b{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#6b7280);flex:none}
+.badge.pvy{background:#15803d1a;color:var(--ok)}
 </style>
 </head>
 <body>
@@ -1131,9 +1134,9 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       b('powerb.editor.enabledDarkEditor', 'Editor dei LOB scuro con tema scuro', false),
       b('window.debugCurPos', 'Posiziona il cursore come da programma', false),
       old(b('powerb.dspf.logParseTime', 'Mostra i tempi di risposta', false))] },
-    { id: 'layout', title: 'Layout e icone', sub: 'Adattamento delle videate, icone e mattonelle.', options: [
+    { id: 'layout', title: 'Layout e icone', sub: 'Adattamento delle videate, icone e tiles.', options: [
       e('powerb.panels.forceIconSet', 'Set di icone', '', ICONE),
-      e('powerb.tiles.defaultTileSize', 'Dimensione mattonelle', '0', [['0', 'Piccola (default)'], ['1', 'Media (standard Sirio)'], ['2', 'Grande']]),
+      e('powerb.tiles.defaultTileSize', 'Dimensione dei tiles', '0', [['0', 'Piccola (default)'], ['1', 'Media (standard Sirio)'], ['2', 'Grande']]),
       n('powerb.reposition.fontSize', 'Dimensione del testo', 13, 'In pixel. Cambia anche la larghezza delle colonne calcolata dal motore.'),
       b('powerb.responsive.filterGroup', 'Filtro nei riquadri', false),
       b('powerb.panels.alignOptionsToLeft', 'Opzioni allineate a sinistra', false),
@@ -1211,7 +1214,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     { id: 'side', g: 'Sfondi', v: 'login', l: 'Immagine a lato del login', h: 'Riquadro accanto all\u2019accesso', css: [['.login #login-side-box', 'background-image'], ['body #app', '--secondary-background-side']] },
     { id: 'page', g: 'Sfondi', v: 'login', l: 'Sfondo della pagina di login', h: 'Dietro al riquadro di accesso', opt: true, css: [['.login #wgPageLogin', 'background-image']] },
     { id: 'panel', g: 'Sfondi', v: 'login', l: 'Sfondo del riquadro di accesso', h: '', opt: true, css: [['body #app', '--primary-background-side']] },
-    { id: 'menu', g: 'Sfondi', v: 'dash', l: 'Sfondo del menu', h: 'Dashboard e mappa delle mattonelle', css: [['body #app', '--dashboard-background'], ['.WGTILES', 'background-image']] }
+    { id: 'menu', g: 'Sfondi', v: 'dash', l: 'Sfondo del menu', h: 'Dashboard e mappa dei tiles', css: [['body #app', '--dashboard-background'], ['.WGTILES', 'background-image']] }
   ];
   const FAVICON = '(function f() { document.querySelectorAll("link[rel~=icon]").forEach(function (l) { l.href = window.powerb.custom.favicon || l.href; }); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", f); })();';
 
@@ -1263,7 +1266,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       el('atbl', 'Lampeggiante (BL)', rp('[wgbl=true]'), 'color', '#b60000', FILL),
       el('atri', 'Reverse (RI), testo', '[wgri=true],[wgri=true] h3,[wgri=true] input:not([type=checkbox]),[wgri=true] select', 'color', '#000000', FILL),
       el('atrib', 'Reverse (RI), sfondo', '[wgri=true],[wgri=true] h3,[wgri=true] input:not([type=checkbox]),[wgri=true] select', 'background-color', '#ddffdd')]],
-    ['Mattonelle', [
+    ['Tiles', [
       el('tilebg', 'Sfondo', '.wg-tiles-tile > a', 'background-color'),
       el('tiletx', 'Testo', '.wg-tiles-tile > a', 'color'),
       el('tilegr', 'Titolo dei gruppi', '.wg-tiles-group-title', 'color')]],
@@ -1287,7 +1290,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
   /* Nomi leggibili per le regole piu' usate e gruppi per l'elenco delle classi */
   const ruleNames = { '.k-tool-icon': 'Nascondi le icone strumento', '.wgSum': 'Nascondi "SUM" nei totali di livello', '.wgFooterSum': 'Nascondi "SUM" nel piede', '.ag-watermark': 'Nascondi la filigrana di AG Grid', 'span#wgFAB': 'Nascondi il pulsante di ricerca nelle griglie', '.login-container:hover': 'Ingrandisci il login al passaggio', '.k-datepicker button,.k-datepicker .k-select': 'Nascondi il calendario nei campi data', '.card .k-datepicker button,.card .k-datepicker .k-select': 'Mostra il calendario nelle schede', '.panel .content-panel button img,.wg-context-fkey img,.wg-context-option img': 'Nascondi le icone di tasti e opzioni', 'span.k-menu-link img': 'Nascondi le icone nella ricerca', '#app .theme li.settings-radio:last-child': 'Nascondi il tema R9', '.WGNoSubfileFoot .k-grid-pager': 'Classe WGNoSubfileFoot: subfile senza piede', '.SHfontfix': 'Classe SHfontfix: carattere Consolas', '.SHframetitle,.SHframebody,.SHframefooter': 'Classi SHframe: testo centrato', '.wgsflinput': 'Evidenzia le colonne di input', '.wgcustom-group-header-template': 'Nascondi i nomi delle colonne raggruppate', '.wg-tiles-group-title': 'Titoli dei gruppi in maiuscolo', '.ag-group-badge': 'Totali di gerarchia in grigio' };
-  const ruleGroups = [['Programmi specifici', /input\[value=/], ['Login e uscita', /login|wg-exit/i], ['Mattonelle', /tiles/i], ['Griglie e subfile', /grid|ag-|pager|grouping|wgsfl|subfile|Sum|group-header/i], ['Tasti, pannelli e schede', /panel|button|tab-title|tabstrip|treeview|menu/i], ['Campi e riquadri', /input|output|wghi|wgul|checkbox|datepicker|calendar|groupbox|picker|static|textarea/i], ['Altro', /./]];
+  const ruleGroups = [['Programmi specifici', /input\[value=/], ['Login e uscita', /login|wg-exit/i], ['Tiles', /tiles/i], ['Griglie e subfile', /grid|ag-|pager|grouping|wgsfl|subfile|Sum|group-header/i], ['Tasti, pannelli e schede', /panel|button|tab-title|tabstrip|treeview|menu/i], ['Campi e riquadri', /input|output|wghi|wgul|checkbox|datepicker|calendar|groupbox|picker|static|textarea/i], ['Altro', /./]];
   /* Regole pronte, spente nello standard */
   const extras = [
     { id: 'lbianco', l: 'Logo su fondo bianco nelle testate', h: 'Quando il logo ha lo stesso colore della barra.', css: ['.dashboard header .container-header #header-logo', '.wg-application-title div[id^=header-webgate-logo]'].flatMap(s => [[s, 'background-color', '#fff'], [s, 'outline', '4px solid #fff'], [s, 'border-radius', '2px']]) },
@@ -1298,7 +1301,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     { id: 'zebra', l: 'Righe alternate nelle griglie (v2)', css: [['#app .k-grid tr.k-alt td', 'background-color', '#f5f7f7']] },
     { id: 'zebra3', l: 'Righe alternate nelle griglie (v3)', css: [['.ag-row-odd', 'background-color', '#f5f7f7']] },
     { id: 'minus', l: 'Tasti funzione non in maiuscolo', css: [['.panel-comp .panel button > span', 'text-transform', 'none']] },
-    { id: 'ombra', l: 'Mattonelle con ombra', css: [['.wg-tiles-tile', 'box-shadow', '0 4px 14px rgba(20, 35, 45, .22)']] }
+    { id: 'ombra', l: 'Tiles con ombra', css: [['.wg-tiles-tile', 'box-shadow', '0 4px 14px rgba(20, 35, 45, .22)']] }
   ];
   /* Elementi da mostrare o nascondere. show: valore di display quando si vedono; on: visibili nel motore */
   const vis = [
@@ -1437,7 +1440,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const ico = c => ({ ...img, [FA + ' img.bwIcon']: bw(c.l), [FA + ':hover img.bwIcon']: bw(c.d) });
 
   const G = (id, g, v, l, sel, s, o, x) => ({ id, g, v, l, sel, s, o, ...x });
-  const T1 = 'Tasti e pannelli', T2 = 'Griglie', T3 = 'Campi e pulsanti', T4 = 'Dashboard e mattonelle', T5 = 'Login', T6 = 'Tutta l\u2019applicazione';
+  const T1 = 'Tasti e pannelli', T2 = 'Griglie', T3 = 'Campi e pulsanti', T4 = 'Dashboard e tiles', T5 = 'Login', T6 = 'Tutta l\u2019applicazione';
   const groups = [
     /* --- tasti e pannelli --- */
     G('tasti', T1, 'prog', 'Contenuto dei tasti', '.fkeysButton,.panel-comp', '', [
@@ -1554,7 +1557,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       ['cartella', 'A cartella', '', 'border-radius:8px 8px 0 0', { [TL]: 'border-radius:9px 9px 0 0;padding:6px 16px' }],
       ['largo', 'Larghezza piena', '', '', { '.k-tabstrip-items': 'display:flex;width:100%', [TAB]: 'flex:1', [TL]: 'justify-content:center;width:100%;text-align:center' }]]),
 
-    /* --- dashboard e mattonelle --- */
+    /* --- dashboard e tiles --- */
     G('dashdisp', T4, 'dash', 'Cosa mostra la dashboard', '.container-main,.dashboard-space', '', [
       ['inverti', 'Menu a sinistra, preferiti a destra', '', '', { '.dashboard .container-main': 'display:flex;flex-direction:row', '.dashboard .main-right': 'order:1', '.dashboard .dashboard-space': 'order:2', '.dashboard .main-left': 'order:3' }],
       ['menu', 'Solo il menu', '', '', { '.dashboard .main-left,.dashboard .dashboard-space': 'display:none', '.dashboard .main-right': 'margin:0 auto' }],
@@ -1576,16 +1579,16 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       ['tonde', 'Arrotondati con ombra', '', 'border-radius:8px;box-shadow:0 2px 5px #0004', { [BM]: 'border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.18);border-color:transparent', [BM + ':hover']: 'transform:translateY(-2px)' }],
       ['lista', 'In elenco', 'Uno sotto l\u2019altro.', '', { '.bookmarks': 'display:flex;flex-direction:column;gap:5px', [BM]: 'width:100%;height:auto;min-height:38px;margin:0;justify-content:flex-start', [BM + ' .bookmark-text']: 'text-align:left' }],
       ['blocca', 'Senza modifica ed elimina', 'L\u2019utente non li cambia per errore.', '', { '.bookmarks .bookmark-edit,.bookmarks .bookmark-delete': 'display:none' }]]),
-    G('mattst', T4, 'tiles', 'Aspetto delle mattonelle', '.wg-tiles-tile', '12', [
+    G('mattst', T4, 'tiles', 'Aspetto dei tiles', '.wg-tiles-tile', '12', [
       ['ombra', 'Con ombra', '', 'box-shadow:0 3px 8px #0005', { [TILE]: 'box-shadow:0 4px 14px rgba(20,35,45,.22);border-radius:10px;overflow:hidden', [TA]: 'border-radius:10px' }],
       ['bianche', 'Bianche con barra colorata', '', 'background:#fff;color:#111;border-left:4px solid var(--brand)', c => ({ [TILE]: 'border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(20,35,45,.14)', [TA]: `background-color:#ffffff;background-image:none;color:${c.d};border-left:5px solid ${c.p}`, [TA + ' *']: `color:${c.d}` })],
       ['sfuma', 'Sfumate', '', 'background:linear-gradient(135deg,var(--brand),#33415c);color:#fff', c => ({ [TILE]: 'border-radius:10px;overflow:hidden', [TA]: `background-image:linear-gradient(135deg,${c.p},${c.d});color:#ffffff`, [TA + ' *']: 'color:#ffffff' })],
       ['contorno', 'Solo contorno', '', 'background:none;border:2px solid var(--brand)', c => ({ [TA]: `background-color:transparent;background-image:none;border:2px solid ${c.p};color:${c.d};border-radius:8px`, [TA + ' *']: `color:${c.d}` })]]),
-    G('matthov', T4, 'tiles', 'Mattonella al passaggio', '.wg-tiles-tile', '', [
+    G('matthov', T4, 'tiles', 'Tile al passaggio', '.wg-tiles-tile', '', [
       ['alza', 'Si solleva', '', '', { [TILE]: 'transition:transform .2s,box-shadow .2s', [TILE + ':hover']: 'transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,35,45,.3)' }],
       ['zoom', 'Si ingrandisce', '', '', { [TILE]: 'transition:transform .2s', [TILE + ':hover']: 'transform:scale(1.04);z-index:2' }],
       ['luce', 'Si schiarisce', '', '', { [TILE]: 'transition:filter .2s', [TILE + ':hover']: 'filter:brightness(1.12)' }]], { ist: 'Si vede sull\u2019istanza, passando con il mouse.' }),
-    G('mattnum', T4, 'tiles', 'Numeri nelle mattonelle', '.wg-tiles-tile', '12', [
+    G('mattnum', T4, 'tiles', 'Numeri nei tiles', '.wg-tiles-tile', '12', [
       ['grandi', 'Grandi', 'Per i cruscotti sui monitor.', 'font-size:17px;font-weight:700', { '.wg-tiles-tile-content>.text-top-right': 'font-size:30px;font-weight:700;line-height:1' }],
       ['pillola', 'In un\u2019etichetta', '', 'border-radius:99px;background:#fff;color:#111', c => ({ '.wg-tiles-tile-content>.text-top-right': `background-color:#ffffff;color:${c.d};border-radius:99px;padding:1px 10px;font-weight:700;font-size:15px` })],
       ['via', 'Nascosti', '', '', { '.wg-tiles-tile-content>.text-top-right': 'display:none' }]]),
@@ -1945,13 +1948,19 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const VW = { login: ['login', 'mlogin'], session: ['session', 'session'], dash: ['dash', 'mdash'], prog: ['prog', 'mprog'], menu: ['menu', 'mprog'], opz: ['opz', 'mprog'], ctx: ['prog', 'mprog'], tiles: ['tiles', 'mprog'], sett: ['sett', 'sett'], exit: ['exit', 'exit'] };
   const st = (id, t) => `<style data-l="${id}">${t.replace(/<\/style/gi, '<\\/style')}</style>`;
   const QUIET = '*,*::before,*::after{transition:none!important;animation:none!important}html,body{overscroll-behavior:none}input,select,textarea,button,label,.k-disabled,.k-state-disabled{pointer-events:auto!important}';
+  const QUIET2 = 'html,body{overscroll-behavior:none}input,select,textarea,button,label,.k-disabled,.k-state-disabled{pointer-events:auto!important}';
+  const EXS = '.pbs-ex{position:absolute;top:-9px;left:10px;z-index:3;background:#f97316;color:#fff;font:600 10px/16px system-ui,sans-serif;padding:0 7px;border-radius:99px;pointer-events:none;letter-spacing:.02em}';
+  /* stati forzati: [data-pbsh] vale come passaggio del mouse e cursore dentro, per far vedere quegli stili fermi nell'anteprima */
+  const FRE = /(?<!::[\w-]+)(?<!\((?:any-)?hover\s*):(hover|focus-within|focus-visible|focus)(?![\w-])/g;
+  const force = t => (t || '').replace(FRE, ':is(:$1,[data-pbsh])');
+  const fm = new Map(), forceM = t => { let r = fm.get(t); if (r === undefined) { r = force(t); if (fm.size > 12) fm.clear(); fm.set(t, r); } return r; };
 
   /* inner: la griglia AG e' in questo documento (iframe del programma, oppure pagina intera su mobile) */
   function page(v, inner, p) {
     const c = root.SHOTS.css, j = x => x.join('\n');
     const pre = inner ? [['a', c.a]] : [], mid = inner ? [] : [['k', c.k]];
     const L = [['f', c.f]].concat(pre, [['v', j([c.v, c.r, c.m])]], mid, [['g', c.g], ['m', c.m], ['t', c.t]]);
-    return '<!DOCTYPE html><html' + at(root.SHOTS.html) + '><head><base href="about:srcdoc">' + L.map(x => st('e' + x[0], x[1])).join('') + st('tema', p.theme || '') + st('custom', p.css) + (inner ? st('ez', c.z) : '') + st('quiet', QUIET) +
+    return '<!DOCTYPE html><html' + at(root.SHOTS.html) + '><head><base href="about:srcdoc">' + L.map(x => st('e' + x[0], forceM(x[1]))).join('') + st('tema', forceM(p.theme || '')) + st('custom', force(p.css)) + (inner ? st('ez', c.z) : '') + st('quiet', (p.demo || {}).anim ? QUIET2 : QUIET) + st('pbsex', EXS) +
       '</head><body' + at(v.b) + '>' + v.t.replace(/data-i="([^"]+)"/g, (m, f) => `src="${root.SHOTS.img[f] || ''}"`).replace(/ICONA:([\w.-]+)/g, (m, f) => root.SHOTS.img[f] || '') + '</body></html>';
   }
   function put(f, html) { const d = f.contentDocument; d.open(); d.write(html); d.close(); return d; }
@@ -1959,6 +1968,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
   /* riquadri del login */
   function login(d, p) {
+    if (p.opt.nosave) for (const e of d.querySelectorAll('.save-psw')) e.style.setProperty('display', 'none', 'important');
     for (const [id, x] of [['login-top-box', p.top], ['login-bottom-box', p.bottom], ['login-side-box', p.side]]) {
       const b = d.getElementById(id); if (!b) continue;
       let w = b.firstElementChild; if (!w) { w = d.createElement('div'); b.append(w); }
@@ -2009,7 +2019,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const R = new Map(); for (const c of t.content.querySelectorAll('.ag-row .ag-cell')) R.set(c.closest('.ag-row').getAttribute('row-index') + c.getAttribute('col-id'), c.innerHTML);
     for (const c of d.querySelectorAll('.ag-row .ag-cell')) if (!c.childNodes.length) c.innerHTML = R.get(c.closest('.ag-row').getAttribute('row-index') + c.getAttribute('col-id')) || '';
   }
-  /* le mattonelle senza dimensione nel menu seguono l'opzione defaultTileSize */
+  /* i tiles senza dimensione nel menu seguono l'opzione defaultTileSize */
   function tiles(d, o) { for (const e of d.querySelectorAll('.wg-tiles-tile[data-dim]')) e.className = e.className.replace(/wg-tiles-[sml]\b/, 'wg-tiles-' + (['s', 'm', 'l'][+o.tile] || 's')); }
   function context(d, p) {
     const c = d.querySelector('#wg-context-vue'); if (!c) return;
@@ -2022,16 +2032,48 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const r = box.getBoundingClientRect(); box.style.top = Math.max(8, Math.min(260, hh - r.height - 12)) + 'px';
   }
 
+  /* Esempi di componenti che nelle schermate catturate non ci sono (messaggi, finestre, attesa, celle in modifica, colori 5250):
+     si mostrano solo mentre si sceglie il loro stile, con l'etichetta \u00abEsempio\u00bb, con il markup Kendo e le classi del motore */
+  function demo(d, g, K) {
+    const ex = (el, txt) => { const b = d.createElement('span'); b.className = 'pbs-ex'; b.textContent = txt || 'Esempio'; el.append(b); if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; };
+    const add = (doc, html) => { const t = doc.createElement('template'); t.innerHTML = html.trim(); const n = t.content.firstElementChild; doc.body.append(n); return n; };
+    if (K.notify) {
+      const L = [['success', 'Ordine salvato'], ['info', 'Ci sono 3 nuove righe'], ['warning', 'Fido quasi esaurito'], ['error', 'Cliente bloccato']];
+      const c = add(d, `<div class="k-notification-group" style="position:fixed;top:14px;right:14px;z-index:20000;display:flex;flex-direction:column;gap:10px;width:300px">${L.map(([k, t]) => `<div class="k-widget k-popup k-notification k-notification-${k}" style="position:relative;display:block"><div class="k-notification-wrap"><span class="k-icon k-i-${k === 'error' ? 'error' : k === 'warning' ? 'warning' : k === 'info' ? 'info' : 'success'}"></span><div class="k-notification-content k-popup">${t}</div></div></div>`).join('')}</div>`);
+      ex(c.firstElementChild);
+    }
+    if (K.window) { const w = add(d, '<div class="k-widget k-window" style="position:fixed;left:50%;top:18%;transform:translateX(-50%);width:440px;z-index:20000;display:flex;flex-direction:column"><div class="k-window-titlebar k-header"><span class="k-window-title">Dettaglio ordine</span><div class="k-window-actions"><a role="button" class="k-button k-flat k-button-icon k-window-action"><span class="k-icon k-i-close"></span></a></div></div><div class="k-window-content k-content" style="padding:18px;min-height:110px">Un programma aperto in una finestra.</div></div>'); ex(w); }
+    if (K.loader) { const l = d.getElementById('loader-large'); if (l) { l.style.cssText = 'display:flex;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:20000'; ex(l); } }
+    if (K.edit) {
+      const c = g.querySelector('.ag-row[row-index="1"] .ag-cell[col-id]:not([col-id="rowNumber"]):not([col-id^="ag-Grid"])');
+      if (c) { const v = c.textContent.trim(); c.classList.add('ag-cell-inline-editing'); c.innerHTML = `<div class="ag-cell-edit-wrapper"><input class="ag-input-field-input ag-text-field-input" type="text" value="${h(v)}" style="width:100%;height:100%"></div>`; ex(c); }
+      const td = g.querySelector('.k-grid tbody tr:nth-child(2) td:nth-child(4)');
+      if (td && !c) { const v = td.textContent.trim(); td.innerHTML = `<input class="wgsflinput k-textbox" value="${h(v)}" style="width:100%">`; ex(td); }
+    }
+    if (K.scroll) for (const x of [d, g]) { const st0 = x.createElement('style'); st0.textContent = '.ag-body-viewport,.k-grid-content,#Div5250,.main-right .content-panel{overflow-y:scroll!important}.ag-center-cols-viewport,.ag-body-horizontal-scroll-viewport{overflow-x:scroll!important}'; x.head.append(st0); }
+    if (K.c5250) {
+      const [kind, col] = K.c5250, S2 = [...g.querySelectorAll('.wgstatic')].filter(x => x.getBoundingClientRect().width).slice(0, 3), O = [...g.querySelectorAll('.wgoutput')].filter(x => x.getBoundingClientRect().width).slice(0, 2);
+      for (const x of S2.concat(O)) { if (kind === 'c') x.setAttribute('wgcolor', col); if (kind === 'r') { x.setAttribute('wgcolor', col); x.setAttribute('wgri', 'true'); } if (kind === 'hi') x.setAttribute('wghi', 'true'); if (kind === 'bl') x.setAttribute('wgbl', 'true'); if (kind === 'ri') x.setAttribute('wgri', 'true'); }
+      if (S2[0]) ex(S2[0]);
+    }
+    if (K.badge) { const c = g.querySelector('.ag-row[row-index="0"] .ag-cell[col-id]:not([col-id="rowNumber"]):not([col-id^="ag-Grid"])'); if (c) { c.insertAdjacentHTML('afterbegin', '<span class="ag-group-badge">12</span> '); ex(c); } }
+    if (K.dot) { const b = d.querySelector('.notification-bell'); if (b) { b.insertAdjacentHTML('beforeend', '<span class="notification-dot"></span>'); ex(b); } }
+    if (K.hover) for (const [q, doc] of [[K.hover, d], [K.hover, g]]) { const x = [...doc.querySelectorAll(q)].find(y => y.getBoundingClientRect().width); if (x) { x.setAttribute('data-pbsh', ''); break; } }
+    if (K.group) { const tb = g.querySelector('.k-grid-content tbody'); if (tb) { const n = tb.querySelector('tr') ? tb.querySelector('tr').children.length : 1; tb.insertAdjacentHTML('afterbegin', `<tr class="k-grouping-row"><td colspan="${n}"><p class="k-reset"><a class="k-icon k-i-collapse" tabindex="-1"></a>Gruppo: esempio</p></td></tr>`); ex(tb.firstElementChild.firstElementChild); } }
+    if (K.sel) { g.querySelectorAll('.k-grid-content tbody>tr:nth-child(3)').forEach(x => x.classList.add('k-state-selected')); g.querySelectorAll('.ag-row[row-index="2"]').forEach(x => x.classList.add('ag-row-selected')); }
+    if (K.rowhover) { g.querySelectorAll('.k-grid-content tbody>tr:nth-child(5)').forEach(x => { x.classList.add('k-hover'); x.setAttribute('data-pbsh', ''); }); g.querySelectorAll('.ag-row[row-index="4"]').forEach(x => x.classList.add('ag-row-hover')); }
+  }
+
   let sig = '', cur = null;
   /* ridisegna il DOM solo se cambia qualcosa oltre al CSS: lo scorrimento e l'elemento scelto restano */
   function draw(f, p) {
     const sh = root.SHOTS.views, mob = p.mob ? 1 : 0, g2 = p.opt.version === 2 && !mob;
-    const s = JSON.stringify([p.view, mob, g2, p.top, p.bottom, p.side, p.zones, p.ctx, p.opt, p.company, p.themeName, p.lang]) + (p.theme || '').length;
+    const s = JSON.stringify([p.view, mob, g2, p.top, p.bottom, p.side, p.zones, p.ctx, p.opt, p.company, p.themeName, p.lang, p.demo || null]) + (p.theme || '').length;
     if (s !== sig || !cur || !cur.doc.body) {
       const v = sh[VW[p.view][mob]], d = put(f, page({ ...v, b: { ...v.b, theme: p.themeName, class: v.b.class.replace(/\b[a-z]{2}-[A-Z]{2}\b/, p.lang) } }, VW[p.view][mob] === 'mprog', p));
       let inn = null; const fr = d.querySelector('iframe[data-prog]');
       if (fr) {
-        const q = p.view === 'tiles' ? sh.tiles.p : g2 ? sh.prog2.p : sh.prog.p;
+        const q = p.view === 'tiles' ? sh.tiles.p : g2 || (p.demo && p.demo.v2) ? sh.prog2.p : sh.prog.p;
         inn = put(fr, page({ ...q, b: { ...q.b, theme: p.themeName } }, true, p));
       }
       cur = { doc: d, inner: inn, frame: fr };
@@ -2040,8 +2082,9 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       if (/prog|menu|opz|ctx/.test(p.view)) { if (!mob) panels(d, p); else fill(d); grid(g, p.opt); if (p.view === 'ctx') context(g, p); }
       if (p.view === 'tiles') { panels(d, p); tiles(g, p.opt); }
       if (p.company) for (const e of d.querySelectorAll('.header-company,.application-title-text-company,.mobile-bar-company')) e.textContent = e.textContent.replace('AZIENDA DEMO', p.company);
+      if (p.demo) demo(d, g, p.demo);
       sig = s;
-    } else for (const d of [cur.doc, cur.inner]) if (d) { const e = d.querySelector('style[data-l=custom]'); if (e.textContent !== p.css) e.textContent = p.css; }
+    } else { const fc = force(p.css); for (const d of [cur.doc, cur.inner]) if (d) { const e = d.querySelector('style[data-l=custom]'); if (e.textContent !== fc) e.textContent = fc; } }
     return cur;
   }
   const reset = () => { sig = ''; cur = null; };
@@ -2231,7 +2274,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     'dspf.logParseTime': { c: 'A ogni videata un messaggio mostra il tempo del server e quello del browser.', q: 'Solo per le prove: spegnilo prima di consegnare.', m: '21.19' },
 
     'panels.forceIconSet': { c: 'Set di icone per tasti funzione e opzioni, qualunque sia il tema.', v: { '': 'Segue il tema.', O: 'Office, a colori.', I: 'Line, nere: per barre chiare.', U: 'LineWhite, bianche: per barre scure.' }, w: 'Le icone stanno sul server: l\u2019anteprima mostra sempre quelle a colori.', m: '21.20', s: ['prog', '.top-2 .content-panel'] },
-    'tiles.defaultTileSize': { c: 'Dimensione delle mattonelle quando il menu non la indica.', v: { 0: 'Piccola.', 1: 'Media.', 2: 'Grande.' }, w: 'Non tocca le mattonelle a cui il menu d\u00e0 gi\u00e0 una dimensione.', m: '21.16', s: ['tiles', '.wg-tiles-tile[data-dim]'] },
+    'tiles.defaultTileSize': { c: 'Dimensione dei tiles quando il menu non la indica.', v: { 0: 'Piccola.', 1: 'Media.', 2: 'Grande.' }, w: 'Non tocca i tiles a cui il menu d\u00e0 gi\u00e0 una dimensione.', m: '21.16', s: ['tiles', '.wg-tiles-tile[data-dim]'] },
     'reposition.fontSize': { c: 'Dimensione del testo su cui il motore calcola campi e colonne.', q: 'Da 12 a 14. Oltre, le videate non responsive rischiano di non stare nello schermo.', s: ['prog', '.wginput'] },
     'responsive.filterGroup': { c: 'Nelle videate responsive attiva il gruppo dei filtri.', w: 'Si attiva da solo se la descrizione responsive contiene un elemento filter_group.' },
     'panels.alignOptionsToLeft': { c: 'Nel pannello Opzioni icone e testi sono allineati a sinistra.', s: ['opz', '.left-1 .content-panel'] },
@@ -2288,7 +2331,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     ['Login', 'login', 'La prima pagina che vede l\u2019utente: dove sta il riquadro, cosa c\u2019\u00e8 dietro, cosa c\u2019\u00e8 scritto.', [['Posizione del riquadro', ['pos']], ['Immagini e sfondi', ['im:logo', 'im:small', 'im:side', 'im:page']], ['Colori', ['el:logbg', 'el:logpag', 'el:logico']], ['Misure', ['dm:lgscala', 'dm:lgw', 'dm:lgraggio', 'dm:lgtesto']], ['Stile', ['st:logstile', 'st:logcampi', 'st:logpuls', 'st:loganim']], ['Accesso', o('loader.avoidUserPassSave viewport.enabledFullscreenOnLogin')], ['', ['go:login:Riquadri, widgetbox e messaggi per lingua']]]],
     ['Dashboard', 'dash', 'La pagina dopo il login: testata, preferiti e menu applicazioni.', [['Logo e sfondo', ['im:secondary', 'im:menu', 'dm:lmw', 'dm:lmh']], ['Disposizione e stile', ['st:dashdisp', 'st:dashtest', 'st:dashvelo', 'st:dashcarte', 'st:pref']], ['Colori', ['el:testata']], ['Comportamento', o('custom.dashboardDisabledImg custom.bookmarksMethodsShow notificationCenter.enablePush link.openPGMInNewTab windows.is_enabled')], ['', ['go:temi:Gruppi dei preferiti e temi']]]],
     ['Programma', 'prog', 'La videata di lavoro: testata, schede, riquadri e campi.', [['Stile', ['st:titolo', 'st:schede', 'st:riquadri', 'st:riqtit', 'st:campi', 'st:campiout', 'st:etichette', 'st:pulsanti', 'st:sfondo']], ['Testata', ['im:primary', 'dm:lpw'].concat(o('loader.customGear'))], ['Schede e riquadri', ['el:tabbg', 'el:tabtx', 'el:tabno', 'el:riqtit', 'el:riqbg'].concat(o('responsive.defaultGroupboxTitle responsive.hideEmptyGroupbox responsive.autoFitGroupboxHeight responsive.autoFitGroupboxWidth'))], ['Campi', ['el:campobg', 'el:campopr', 'dm:cpt', 'dm:cpr'].concat(o('reposition.minFieldWidth reposition.comboWithFilter'))]]],
-    ['Mattonelle', 'tiles', 'I menu e i cruscotti a riquadri. I colori scelti nel programma restano, salvo quelli che forzi qui.', [['Stile', ['st:mattst', 'st:matthov', 'st:mattnum']], ['Dimensione', o('tiles.defaultTileSize')], ['Colori', ['el:tilebg', 'el:tiletx', 'el:tilegr']], ['Misure', ['dm:tlalt', 'dm:tllarg', 'dm:tlraggio', 'dm:tlgruppo', 'dm:tltit', 'dm:tlsub']]]],
+    ['Tiles', 'tiles', 'I menu e i cruscotti a riquadri. I colori scelti nel programma restano, salvo quelli che forzi qui.', [['Stile', ['st:mattst', 'st:matthov', 'st:mattnum']], ['Dimensione', o('tiles.defaultTileSize')], ['Colori', ['el:tilebg', 'el:tiletx', 'el:tilegr']], ['Misure', ['dm:tlalt', 'dm:tllarg', 'dm:tlraggio', 'dm:tlgruppo', 'dm:tltit', 'dm:tlsub']]]],
     ['Tasti e pannelli', 'prog', 'Cosa c\u2019\u00e8 attorno al programma e dove.', [['Stile dei tasti', ['st:tasti', 'st:tastiforma', 'st:tastimis', 'st:tastiallin', 'st:tasticol', 'st:linguette']], ['Un tasto alla volta', ['ad:tastouno', 'ad:conferma']], ['Tasti funzione', ['el:barra', 'el:tastobg', 'el:tastotx', 'el:tastohbg', 'dm:tsraggio', 'dm:tstesto'].concat(o('panels.forceIconSet panels.alignOptionsToLeft'))], ['Linguette', ['el:schede', 'el:schedetx']], ['', ['go:pannelli:Posizione dei pannelli e menu del tasto destro']]]],
     ['Griglie', 'prog', 'I subfile. Prima la versione, poi quello che si vede, poi come si comportano.', [['Versione', o('grid.version')], ['Stile', ['st:grighe', 'st:gtesta', 'st:gsel', 'st:gtesto', 'st:gcornice', 'st:gcella']], ['Colori secondo i valori', ['ad:coloririghe', 'ad:negativi']], ['Cosa si vede', o('grid.showRowLine grid.showCheckboxes grid.sidebarMode aggrid.showHierarchyPanel aggrid.statusBar grid.hideOptionsColumn grid.showToolbarGrid')], ['Colori', ['el:agtesta', 'el:agtestatx', 'el:gtesta', 'el:gsel']], ['Righe e prestazioni', o('grid.pageSize sqlgrid.pageSize grid.autoroll grid.autoFitColumns')], ['Uso', o('grid.permanentRowSelection grid.runOptionOnRowDblclick grid.tabBetweenInput window.debugGroupSubfile window.debugGroupSql')], ['', ['go:opzioni.griglie:Tutte le opzioni delle griglie']]]],
     ['Scrittura', 'prog', 'Come si comportano campi, date e tastiera.', [['Campi', o('keyboard.selectInputText dspf.disableAutoComplete window.debugCurPos calculator.enabled')], ['Date', o('custom.enableShortDateInput reposition.enabledMaxDate')], ['Tastiera su mobile', o('keyboard.hideKeyboard reposition.numericPad')], ['', ['go:opzioni.campi:Tutte le opzioni dei campi']]]],
@@ -2312,7 +2355,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     ['.wg-application-title', 'Barra del titolo'], ['.application-title-text', 'Titolo del programma'], ['.application-title-text-company', 'Azienda nel titolo'], ['.mobile-header', 'Testata su mobile'], ['.top-2 button,.fkeysButton', 'Tasto'], ['.top-2 .content-panel', 'Barra dei tasti funzione'], ['.frame-component .tab-title > span', 'Linguetta laterale'], ['.frame-component .tab-title', 'Colonna delle linguette'],
     ['.header-panel', 'Intestazione del pannello'], ['.content-panel', 'Contenuto del pannello'], ['.panel', 'Pannello'], ['.k-tabstrip-item', 'Scheda'], ['.k-tabstrip-items', 'Riga delle schede'], ['.wggroupbox-parent > h3', 'Titolo del riquadro'], ['.wggroupbox-parent', 'Riquadro'], ['.wgstatic h3,.wgstatic', 'Etichetta'],
     ['.wginput input,.wginput', 'Campo modificabile'], ['.wgoutput input,.wgoutput', 'Campo protetto'], ['.wgcombobox select,.wgcombobox', 'Elenco a discesa'], ['.wgcheckbox input', 'Casella'], ['.wgbutton button', 'Pulsante del programma'], ['textarea', 'Campo note'],
-    ['.wg-tiles-tile-content > .text-middle-right', 'Titolo della mattonella'], ['.wg-tiles-tile-content > .text-bottom', 'Sottotitolo della mattonella'], ['.wg-tiles-tile-content > .text-top-right', 'Numero della mattonella'], ['.wg-tiles-tile-content', 'Contenuto della mattonella'], ['.wg-tiles-tile', 'Mattonella'], ['.wg-tiles-group-title', 'Titolo del gruppo'], ['.wg-tiles-group', 'Gruppo di mattonelle'], ['.wgtiles', 'Mattonelle'],
+    ['.wg-tiles-tile-content > .text-middle-right', 'Titolo del tile'], ['.wg-tiles-tile-content > .text-bottom', 'Sottotitolo del tile'], ['.wg-tiles-tile-content > .text-top-right', 'Numero del tile'], ['.wg-tiles-tile-content', 'Contenuto del tile'], ['.wg-tiles-tile', 'Tile'], ['.wg-tiles-group-title', 'Titolo del gruppo'], ['.wg-tiles-group', 'Gruppo di tiles'], ['.wgtiles', 'Tiles'],
     ['.settings header', 'Testata delle impostazioni'], ['.settings-list-title', 'Voce delle impostazioni'], ['.menu-list', 'Elenco delle impostazioni'], ['.box-settings-detail li', 'Riga del dettaglio'], ['.box-settings-detail', 'Riquadro del dettaglio'], ['.detail-field', 'Nome del dato'], ['.detail-value', 'Valore del dato'], ['.settings-detail', 'Dettaglio delle impostazioni'], ['.settings', 'Impostazioni'],
     ['.ag-header-cell', 'Intestazione di colonna'], ['.ag-header', 'Intestazione della griglia'], ['.ag-cell', 'Cella'], ['.ag-row', 'Riga della griglia'], ['.ag-side-button', 'Linguetta della griglia'], ['.ag-side-bar', 'Barra laterale della griglia'], ['.ag-status-bar', 'Barra di stato'], ['.ag-root-wrapper', 'Griglia'],
     ['.k-grid-header th', 'Intestazione di colonna'], ['.k-grid td', 'Cella'], ['.k-grid tr', 'Riga della griglia'], ['.wgdynsql', 'Griglia SQL'], ['.k-grid-pager', 'Piede della griglia'], ['.wggrid', 'Subfile'], ['.k-context-menu .k-item', 'Voce del tasto destro'], ['.k-context-menu', 'Menu del tasto destro'],
@@ -2632,7 +2675,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     scope = ''; P = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), name, fresh, files, colors: {}, devs: [] };
   }
   function openP() {
-    undo = []; redo = []; lastKey = ''; logoCols = []; sec = P.fresh ? 'guida' : 'elemento'; sub = 'top'; oq = ''; gs = 0; stg = X.groups[0].g; E = null; elP = ''; stH = null; elT = ''; elS = ''; lost = null; bgO = ''; edR = ''; pv = { doc: null, inner: null, frame: null }; globalThis.Preview.reset(); view = 'login'; scope = ''; pm = 'pc'; lbx = 'loginBottomBox'; lbl = 'it-IT'; codeF = JS; showDiff = false; rq = ''; openD.clear();
+    undo = []; redo = []; lastKey = ''; elF = ''; stF = ''; logoCols = []; sec = P.fresh ? 'guida' : 'elemento'; sub = 'top'; oq = ''; gs = 0; stg = X.groups[0].g; E = null; elP = ''; stH = null; elT = ''; elS = ''; lost = null; bgO = ''; edR = ''; pv = { doc: null, inner: null, frame: null }; globalThis.Preview.reset(); view = 'login'; scope = ''; pm = 'pc'; lbx = 'loginBottomBox'; lbl = 'it-IT'; codeF = JS; showDiff = false; rq = ''; openD.clear();
     exOpt = { m: P.fresh ? 'all' : 'chg', dev: '1', junk: false };
     $('#start').hidden = true; $('#app').hidden = false; $('#name').value = P.name;
     render(); $('#main').scrollTop = 0; touch();
@@ -2868,6 +2911,9 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     return `<select ${d}>${L.map(x => `<option value="${h(JSON.stringify(x[0]))}" ${x[0] === v ? 'selected' : ''}>${h(x[1])}</option>`).join('')}</select>`;
   }
   const defOf = o => (o.t === 'bool' ? !!o.d : o.d);
+  /* opzioni che l'anteprima rifa' davvero; le altre cambiano il comportamento e si provano sull'istanza */
+  const PVK = new Set(['powerb.grid.version', 'powerb.grid.showRowLine', 'powerb.grid.showCheckboxes', 'powerb.grid.hideHeaderColumns', 'powerb.aggrid.statusBar', 'powerb.grid.sidebarMode', 'powerb.tiles.defaultTileSize', 'powerb.aggrid.showHierarchyPanel', 'powerb.custom.viewVersion', 'fixedCompanyName', 'powerb.loader.avoidUserPassSave']);
+  const pvTag = k => PVK.has(k) ? '<span class="badge pvy" title="Cambiandola, l\u2019anteprima si aggiorna">Nell\u2019anteprima</span>' : '<span class="badge" title="Cambia il comportamento o dati che le schermate dell\u2019anteprima non hanno: si prova sull\u2019istanza">Solo sull\u2019istanza</span>';
   /* full: spiegazione tutta aperta e scelte grandi, per la guida */
   function optRow(o, full) {
     const p = path('js'), own = C.getJs(txt(p), o.k), r = gj(o.k), chg = own.raw !== C.getJs(refOf(p), o.k).raw, a = `data-k="${h(o.k)}"`, g = Guide.det(o.k) || {};
@@ -2881,7 +2927,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const ch = o.t === 'bool' ? [[true, 'S\u00ec'], [false, 'No']] : o.t === 'enum' ? o.o : null, big = full && ch && g.v && !r.expr;
     const vals = g.v && ch ? `<ul class="vals">${ch.filter(x => g.v[x[0]]).map(x => `<li><b>${h(x[1])}</b> ${h(g.v[x[0]])}</li>`).join('')}</ul>` : '';
     const tip = (g.q ? `<p><b>Quando</b> ${h(g.q)}</p>` : '') + (g.w ? `<p class="wr"><b>Attenzione</b> ${h(g.w)}</p>` : ''), fin = `<p>Valore del motore: ${h(show(o, defOf(o)))}. <code>${h(o.k)}</code>${g.m ? `, manuale ${g.m}` : ''}${g.s ? '' : '. Si vede solo sull\u2019istanza'}</p>`;
-    return `<div class="row ${chg ? 'chg' : ''} ${scope && own.set ? 'own' : ''} ${o.t === 'text' || o.t === 'scale' || big ? 'stack' : ''}" data-opt="${h(o.k)}"><div class="g"><div class="tl"><label class="t" for="${oid(o.k)}" title="${h(o.k)}">${h(o.l)}</label><span class="tbs">${l.join('')}</span></div><small>${h(g.c || o.h || '')}</small>${o.old ? '<small>Nei manuali, ma il motore pi\u00f9 recente non la legge.</small>' : ''}${m ? `<small>${m}</small>` : ''}</div>
+    return `<div class="row ${chg ? 'chg' : ''} ${scope && own.set ? 'own' : ''} ${o.t === 'text' || o.t === 'scale' || big ? 'stack' : ''}" data-opt="${h(o.k)}"><div class="g"><div class="tl"><label class="t" for="${oid(o.k)}" title="${h(o.k)}">${h(o.l)}</label>${pvTag(o.k)}<span class="tbs">${l.join('')}</span></div><small>${h(g.c || o.h || '')}</small>${o.old ? '<small>Nei manuali, ma il motore pi\u00f9 recente non la legge.</small>' : ''}${m ? `<small>${m}</small>` : ''}</div>
       <div class="ctl">${r.expr ? '' : big ? `<div class="pick" id="${oid(o.k)}" tabindex="-1">${ch.map(x => `<button data-a="setv" ${a} data-x="${h(JSON.stringify(x[0]))}" aria-pressed="${x[0] === eff}"><b>${h(x[1])}</b>${g.v[x[0]] ? `<small>${h(g.v[x[0]])}</small>` : ''}</button>`).join('')}</div>` : control(o, eff)}</div>
       ${full || inf ? `<div class="more2">${full ? tip : ''}${inf ? (full ? '' : vals + tip) + fin : ''}</div>` : ''}</div>`;
   }
@@ -2986,7 +3032,16 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const nDiff = k => new Set(C.listJs(txt(path('js', k))).concat([...ALL.keys(), FD, FDM, CX, CX + 'Mobile', LB, TH, BK].filter(x => C.getJs(txt(path('js', k)), x).set))).size + C.parseCss(X.strip(txt(path('css', k)))).filter(r => r.decls.length).length + X.list(txt(path('css', k))).size;
 
   const mineR = r => !/^(:root)+:not\((\[data-pbs-off|#_\))/.test(r.sel);
-  let oq = '', chL = [], stg = X.groups[0].g, stH = null, stF = '';
+  let oq = '', chL = [], stg = X.groups[0].g, stH = null, stF = '', elF = '';
+  /* esempi nell'anteprima per le scelte che nelle schermate catturate non si vedrebbero (vedi Preview.demo) */
+  const DEMO_G = { popup: { notify: 1 }, finestre: { window: 1 }, attesa: { loader: 1 }, gcella: { edit: 1 }, barre: { scroll: 1 }, loganim: { anim: 1 }, leggi: { anim: 1 }, gdens: { v2: 1 }, pref: { hover: '.bookmark-box' }, gsel: { rowhover: 1 }, stampa: { print: 1 } };
+  const DEMO_E = { athi: { c5250: ['hi'] }, atbl: { c5250: ['bl'] }, atri: { c5250: ['ri'] }, atrib: { c5250: ['ri'] }, gsel: { v2: 1, sel: 1 }, ghov: { v2: 1, rowhover: 1 }, glin: { v2: 1 }, ggru: { v2: 1, group: 1 }, grriga: { v2: 1 }, grpie: { v2: 1 }, agtot: { badge: 1 }, notif: { dot: 1 }, msg: { notify: 1 } };
+  const GRIDV = /^(prog|menu|opz|ctx)$/;
+  function demoNow() {
+    const g = stH ? stH.g : stF && /^(stili|elemento|guida|marchio)$/.test(sec) ? stF : '', m = /^([crb])(BLU|GRN|PNK|RED|TRQ|YLW)$/.exec(elF);
+    const o = { ...(DEMO_G[g] || {}), ...(m ? { c5250: [m[1] === 'c' ? 'c' : 'r', m[2]] } : DEMO_E[elF] || {}) };
+    return Object.keys(o).length ? o : null;
+  }
   const topOpt = () => (scope && devOf(scope).t !== 'pc' ? S.topMob : S.top).map(k => ALL.get(k)).filter(Boolean);
   const R = {
     loghi() {
@@ -3021,7 +3076,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
         <h3>Carattere</h3><div class="card" data-v="prog">${row('font', 'Carattere', 'Deve essere installato sul dispositivo.', sel('font', S.fonts.some(x => x[0] === f) ? S.fonts : S.fonts.concat([[f, f]]), f))}${optRow(ALL.get('powerb.reposition.fontSize'))}</div>`;
     },
     colori() {
-      const V2 = { Mattonelle: 'tiles', 'Login e notifiche': 'login' };
+      const V2 = { Tiles: 'tiles', 'Login e notifiche': 'login' };
       return `<h2>Tutti i colori</h2><p>L\u2019elenco completo dei colori per elemento. Pi\u00f9 semplice: clicca l\u2019elemento nell\u2019anteprima. Quelli senza scelta seguono il colore principale.</p>${S.elems.map(([g, l], i) => det('el' + i, g, l.length, `<div class="in cols">${l.map(elCol).join('')}</div>`, g in V2 ? V2[g] : 'prog')).join('')}`;
     },
     login() {
@@ -3037,7 +3092,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     forme() {
       const f = gc(S.FONT, 'font-family') || '';
       return `<h2>Tutte le misure</h2><p>L\u2019elenco completo di altezze e dimensioni. Pi\u00f9 semplice: clicca l\u2019elemento nell\u2019anteprima.</p><h3>Login</h3>${dimCard('login', 'login')}
-        <h3>Campi</h3>${dimCard('campi', 'prog')}<h3>Mattonelle</h3>${dimCard('tiles', 'tiles')}<h3>Tasti funzione</h3>${dimCard('tasti', 'prog')}<h3>Griglie</h3>${dimCard('griglie', 'prog')}<h3>Messaggi</h3>${dimCard('messaggi', 'prog')}`;
+        <h3>Campi</h3>${dimCard('campi', 'prog')}<h3>Tiles</h3>${dimCard('tiles', 'tiles')}<h3>Tasti funzione</h3>${dimCard('tasti', 'prog')}<h3>Griglie</h3>${dimCard('griglie', 'prog')}<h3>Messaggi</h3>${dimCard('messaggi', 'prog')}`;
     },
     opzioni() {
       const al = known2(), w = oq.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -3671,7 +3726,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const b = (v, t, d, sm) => `<button data-a="stl" data-g="${g.id}" data-x="${h(v)}" aria-pressed="${cur === v}">${sm}<b>${h(t)}</b>${d ? `<small>${h(d)}</small>` : ''}</button>`;
     const no = f ? '<span class="smp nil"></span>' : '';
     const body = `<div class="stg ${g.big ? 'big' : ''}">${b('', scope ? 'Come il generale' : 'Com\u2019era', scope ? (s.gen ? X.choice(g, s.gen)[1] : 'Nessuna scelta') : '', no)}${scope && s.gen ? b('-', 'Spento qui', '', no) : ''}${g.o.map(x => b(x[0], x[1], x[2], smp(g, x))).join('')}</div>${g.w ? `<p class="hintp">${h(g.w)}</p>` : ''}${g.ist ? `<p class="hintp">${h(g.ist)}</p>` : ''}`;
-    const val = `${g.ist ? '<span class="badge" title="Nell\u2019anteprima non c\u2019\u00e8: si vede sull\u2019istanza">Solo sull\u2019istanza</span>' : ''}<span class="cur ${o ? 'on' : ''}">${h(o ? o[1] : 'Com\u2019era')}</span>`;
+    const val = `${g.ist ? '<span class="badge" title="${h(g.ist)} Mentre scegli, l\u2019anteprima mostra un esempio con l\u2019etichetta \u00abEsempio\u00bb.">Con esempio</span>' : ''}<span class="cur ${o ? 'on' : ''}">${h(o ? o[1] : 'Com\u2019era')}</span>`;
     return k ? `<details class="card stc" id="st_${g.id}" tabindex="-1" data-d="${k + g.id}" data-v="${g.v}" ${openD.has(k + g.id) ? 'open' : ''}><summary>${h(g.l)}${val}</summary>${body}</details>` : `<div class="card stc" id="st_${g.id}" tabindex="-1" data-v="${g.v}"><div class="sth">${h(g.l)}${val}</div>${body}</div>`;
   }
   /* ---------- add-on ---------- */
@@ -3765,10 +3820,10 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   }
   /* misure dell'anteprima per formato */
   const SIZE = { pc: null, tel: [390, 800], tab7: [600, 960], tab: [810, 1080], pda: [360, 640] };
-  const VWS = () => (isMob() ? [['login', 'Login'], ['dash', 'Dashboard'], ['prog', 'Programma'], ['exit', 'Uscita']] : [['login', 'Login'], ['session', 'Sessioni'], ['dash', 'Dashboard'], ['prog', 'Programma'], ['tiles', 'Mattonelle'], ['menu', 'Menu'], ['opz', 'Opzioni'], ['ctx', 'Tasto destro'], ['sett', 'Impostazioni'], ['exit', 'Uscita']]);
+  const VWS = () => (isMob() ? [['login', 'Login'], ['dash', 'Dashboard'], ['prog', 'Programma'], ['exit', 'Uscita']] : [['login', 'Login'], ['session', 'Sessioni'], ['dash', 'Dashboard'], ['prog', 'Programma'], ['tiles', 'Tiles'], ['menu', 'Menu'], ['opz', 'Opzioni'], ['ctx', 'Tasto destro'], ['sett', 'Impostazioni'], ['exit', 'Uscita']]);
   function pvbar() {
-    const b = (a, L, cur) => `<div class="seg">${L.map(([v, l]) => `<button data-a="${a}" data-n="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
-    $('#pvbar').innerHTML = b('view', VWS(), view) + b('fit', [['1', 'Adatta'], ['0', '100%']], fit ? '1' : '0');
+    const b = (a, L, cur, k) => `<div class="seg ${k}" role="group" aria-label="${k === 'vw' ? 'Cruscotto: schermate dell\u2019anteprima' : 'Zoom'}">${L.map(([v, l]) => `<button data-a="${a}" data-n="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
+    $('#pvbar').innerHTML = `<div class="cru"><b>Cruscotto</b>${b('view', VWS(), view, 'vw')}</div>` + b('fit', [['1', 'Adatta'], ['0', '100%']], fit ? '1' : '0', 'zf');
   }
   let dT = 0, kS = 1;
   function drawSoon() { clearTimeout(dT); dT = setTimeout(draw, 50); }
@@ -3809,6 +3864,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const dc = scope && find(dn(scope, 'css')); if (dc) t += '\n' + out(dc);
     if (stH) { const g = X.byId.get(stH.g), o = X.choice(g, stH.x); for (const q of X.list(t).keys()) if (q === stH.g) while (X.list(t).has(q)) t = X.putRaw(t, q, null); if (o) t += '\n' + X.styleCss(g, stH.x, ((c) => ({ p: now(c.p), d: now(c.d), l: now(c.l) }))(cols()), true); }
     t += stateCss(t);
+    const dm = demoNow();
+    if (dm && dm.print) t = t.replace(/@media\s+print\b/g, '@media all');
     /* stili con stati (passaggio del mouse, cursore dentro): si mostrano fissi su un elemento dell'anteprima */
     const DS = /:(hover|focus-visible|focus-within|focus|active)\b/g, dg = stH ? { g: stH.g, x: stH.x || stGet(stH.g).v } : stF && /^(stili|elemento|guida|marchio)$/.test(sec) ? { g: stF, x: stGet(stF).v } : null, demo = [];
     if (dg && dg.x && dg.x !== '-') {
@@ -3824,8 +3881,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     if (pn) { zones = {}; for (const x of ['top2', 'left1', 'right1']) zones[x] = (Array.isArray(pn[x]) ? pn[x] : []).map(y => ({ name: y.name, open: y.open, show: y.show, type: y.type, title: y.title && typeof y.title === 'object' ? y.title['it-IT'] : y.title || S.panels[y.name] || y.name })); }
     if (V('powerb.custom.viewVersion') === 'embedded') zones = { top2: [], left1: [], right1: [] };
     const tl = (Array.isArray(gj(TH).value) ? gj(TH).value : []).map(x => x.name), tn = ['SWhite', ...tl].find(n => find(n + '.css')) || 'SWhite', tf = find(tn + '.css');
-    pv = globalThis.Preview.draw($('#pv'), { view, mob, css: local(t), theme: tf ? local(txt(tf)) : '', themeName: tn, lang: 'it-IT', zones, ctx, top: lg ? boxPv('loginTopBox') : null, bottom: lg ? boxPv('loginBottomBox') : null, side: lg ? boxPv('loginSideBox') : null, company: V('fixedCompanyName') || '',
-      opt: { version: +V('powerb.grid.version'), row: on('powerb.grid.showRowLine'), chk: on('powerb.grid.showCheckboxes'), head: V('powerb.grid.hideHeaderColumns') !== true, status: on('powerb.aggrid.statusBar'), side: V('powerb.grid.sidebarMode'), tile: V('powerb.tiles.defaultTileSize'), ger: on('powerb.aggrid.showHierarchyPanel') } });
+    pv = globalThis.Preview.draw($('#pv'), { view, mob, demo: dm, css: local(t), theme: tf ? local(txt(tf)) : '', themeName: tn, lang: 'it-IT', zones, ctx, top: lg ? boxPv('loginTopBox') : null, bottom: lg ? boxPv('loginBottomBox') : null, side: lg ? boxPv('loginSideBox') : null, company: V('fixedCompanyName') || '',
+      opt: { version: +V('powerb.grid.version'), row: on('powerb.grid.showRowLine'), chk: on('powerb.grid.showCheckboxes'), head: V('powerb.grid.hideHeaderColumns') !== true, status: on('powerb.aggrid.statusBar'), side: V('powerb.grid.sidebarMode'), tile: V('powerb.tiles.defaultTileSize'), ger: on('powerb.aggrid.showHierarchyPanel'), nosave: V('powerb.loader.avoidUserPassSave') === true } });
     for (const d of docs()) d.querySelectorAll('[data-pbst]').forEach(x => x.removeAttribute('data-pbst'));
     const ads = adsOn().filter(([id]) => id !== 'avviso' || view === 'login' || sec === 'addon');
     for (const d of docs()) {
@@ -3908,7 +3965,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const L = NAV.filter(Boolean).map(([s, l]) => [l, 'Sezione', s, '']);
     for (const m of IMG) L.push([m.l, m.g, 'loghi', 'im:' + m.id]);
     for (const [g, l] of S.elems) for (const e of l) L.push([g + ': ' + e.l, 'Colore', 'colori', 'el:' + e.id]);
-    for (const [g, n] of [['loghi', 'Loghi'], ['campi', 'Campi'], ['login', 'Login'], ['tiles', 'Mattonelle'], ['tasti', 'Tasti funzione'], ['griglie', 'Griglie'], ['messaggi', 'Messaggi']]) for (const d of S.dims[g]) L.push([n + ': ' + d[1], 'Misura', g === 'login' || g === 'loghi' ? g : 'forme', 'dm:' + d[0]]);
+    for (const [g, n] of [['loghi', 'Loghi'], ['campi', 'Campi'], ['login', 'Login'], ['tiles', 'Tiles'], ['tasti', 'Tasti funzione'], ['griglie', 'Griglie'], ['messaggi', 'Messaggi']]) for (const d of S.dims[g]) L.push([n + ': ' + d[1], 'Misura', g === 'login' || g === 'loghi' ? g : 'forme', 'dm:' + d[0]]);
     for (const g of S.groups) for (const o of g.options) L.push([o.l, g.title, 'opzioni', 'op:' + o.k, o.k + ' ' + (o.h || '')]);
     for (const [g, l] of S.vis) for (const x of l) L.push(['Mostra o nascondi: ' + x.l, g, 'opzioni', 'v:' + x.id]);
     for (const d of devList()) L.push([`Configura ${d.l} (${d.k})`, 'Dispositivo', 'scope', d.k]);
@@ -4286,7 +4343,15 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   });
   document.addEventListener('toggle', e => { const d = e.target.dataset && e.target.dataset.d; if (d && e.target.isConnected) openD[e.target.open ? 'add' : 'delete'](d); if (d && /gsel$/.test(d)) drawSoon(); }, true);
   /* toccando un comando l'anteprima passa alla videata giusta */
-  document.addEventListener('focusin', e => { const c = !quiet && P && e.target.closest('#main [data-v]'); if (c && c.dataset.v !== view) { view = c.dataset.v; pvbar(); drawSoon(); } });
+  document.addEventListener('focusin', e => {
+    if (quiet || !P || !e.target.closest('#main')) return;
+    const c = e.target.closest('#main [data-v]'), t = e.target, st = t.closest('.stc[id^=st_]'), f = t.dataset.el || t.dataset.dm || '', s0 = elF + stF;
+    elF = f; if (st) stF = st.id.slice(3);
+    let v = c && c.dataset.v !== view ? c.dataset.v : '';
+    const dm = demoNow(); if (dm && (dm.c5250 || dm.v2 || dm.edit || dm.badge || dm.sel || dm.rowhover) && !GRIDV.test(v || view)) v = 'prog';
+    if (dm && dm.dot && /^(login|session|exit|sett)$/.test(v || view)) v = 'dash';
+    if (v && v !== view) { view = v; pvbar(); drawSoon(); } else if (elF + stF !== s0) drawSoon();
+  });
 
   /* trascinamento: voci del menu, immagini e cartella */
   let from = null;

@@ -205,7 +205,7 @@ dialog::backdrop{background:#0c1920a6}
 .sca span{white-space:nowrap}.more .ck2{min-width:0;overflow-wrap:anywhere}
 
 /* percorso semplice */
-.subnav{display:flex;gap:2px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:none}
+.subnav{display:flex;gap:2px;margin:0 0 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .subnav button{border:0;background:none;padding:8px 11px 9px;color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent}
 .subnav button:hover{color:var(--ink)}.subnav button[aria-selected=true]{color:var(--ink);font-weight:650;border-color:var(--acc)}
 .step{margin:0 0 26px}#main .step h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px}
@@ -373,6 +373,17 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 .gh{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:0 0 18px}.gh label{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:12.5px;color:var(--mut);font-weight:600}.gh select{font-weight:700;width:100%}
 .gh>i{grid-column:1/-1;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--p1),var(--p2)) 0/var(--w) 100% no-repeat,var(--line)}
 .pick.bs{grid-template-columns:1fr 1fr}@media(max-width:560px){.pick.bs{grid-template-columns:1fr}}
+/* elemento: a cosa si applica */
+.apply{padding:12px 14px 4px}.apply>.t{display:block;font-weight:650;margin-bottom:8px}
+.seg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.seg3 button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px}
+.seg3 button:hover{border-color:var(--p2)}.seg3 button[aria-pressed=true]{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--p2)}
+.seg3 small{color:var(--mut);font-size:12px}.apply .mid{margin:10px 2px 8px}.advt{padding:10px 0 0}
+#multi{position:absolute;inset:0;pointer-events:none}#multi i{position:absolute;border:1.5px dashed var(--p2);background:#ff7a0012}
+.badge{display:inline-block;font-size:11px;font-weight:650;padding:1px 7px;border-radius:99px;background:var(--ctl);color:var(--mut);margin-left:6px;vertical-align:middle}
+#ask{border:0;border-radius:18px;padding:22px;max-width:520px;width:92vw;background:var(--card);color:var(--ink);box-shadow:var(--sh2)}#ask::backdrop{background:#0006}
+#ask h2{margin:0 0 6px}.askl{display:grid;gap:8px;margin:14px 0}.askl button{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 13px;cursor:pointer}
+.askl button:hover{border-color:var(--p2)}.askl button.pri{box-shadow:inset 0 0 0 1.5px var(--p2)}.askl small{color:var(--mut)}#ask .end{display:flex;justify-content:flex-end}.shr{color:var(--p2)}
 </style>
 </head>
 <body>
@@ -401,7 +412,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   </header>
   <section id="canvas" aria-label="Anteprima">
     <div id="pvbar"></div>
-    <div id="stage"><div id="frame"><iframe id="pv" title="Anteprima" sandbox="allow-same-origin" tabindex="-1"></iframe><div id="hit"></div><div id="selb" hidden><span></span></div><div id="box" hidden><span></span></div></div></div>
+    <div id="stage"><div id="frame"><iframe id="pv" title="Anteprima" sandbox="allow-same-origin" tabindex="-1"></iframe><div id="hit"></div><div id="selb" hidden><span></span></div><div id="multi"></div><div id="box" hidden><span></span></div></div></div>
     <p id="pvnote">Schermate vere di PowerB R10 con dati dimostrativi. Clicca un elemento per modificarlo.</p>
   </section>
   <div id="grip" role="separator" aria-orientation="vertical" aria-label="Larghezza del pannello" tabindex="0" title="Trascina per allargare. Doppio clic per tornare come prima"></div>
@@ -411,6 +422,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
 <dialog id="cmd" aria-label="Cerca un comando"><input id="cq" type="search" placeholder="Cerca opzioni, colori, misure, classi" autocomplete="off" aria-label="Cerca"><ul id="cl"></ul></dialog>
 <dialog id="wiz" aria-label="Nuovo cliente"><form method="dialog" id="wizf"></form></dialog>
+<dialog id="ask" aria-labelledby="askt"><form method="dialog" id="askf"></form></dialog>
 <input type="file" id="fdir" webkitdirectory multiple hidden>
 <input type="file" id="fth" accept=".css,.json" multiple hidden>
 <input type="file" id="fbase" webkitdirectory multiple hidden>
@@ -1604,7 +1616,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       ['tinta', 'Tinta del cliente', '', 'background:color-mix(in srgb,var(--brand) 20%,#fff)', c => ({ '.wgRpgPage,#Div5250': `background-color:${c.p}1f` })]]),
     G('barre', T6, 'prog', 'Barre di scorrimento', '.ag-body-vertical-scroll', '', [
       ['sottili', 'Sottili', '', '', c => ({ '*': `scrollbar-width:thin;scrollbar-color:${c.p} transparent` })],
-      ['grandi', 'Larghe, per il tocco', '', '', c => ({ '*::-webkit-scrollbar': 'width:20px;height:20px', '*::-webkit-scrollbar-thumb': `background-color:${c.p};border-radius:10px;border:4px solid #ffffff`, '*::-webkit-scrollbar-track': 'background-color:#eef1f5' })]]),
+      ['grandi', 'Larghe, per il tocco', '', '', c => ({ '*::-webkit-scrollbar': 'width:20px;height:20px', '*::-webkit-scrollbar-thumb': `background-color:${c.p};border-radius:10px;border:4px solid #ffffff`, '*::-webkit-scrollbar-track': 'background-color:#eef1f5' })]], { ist: 'Si vede sull\u2019istanza, dove c\u2019\u00e8 da scorrere.' }),
     G('leggi', T6, 'prog', 'Leggibilit\u00e0', '#Div5250', 'Abc', [
       ['contrasto', 'Contrasto alto', 'Testi neri e bordi marcati.', 'background:#fff;color:#000;border:2px solid #000;font-weight:700', { '#app .wgstatic:not([wgcolor])>h3,#app .wgoutput>input,#app .wginput>input,.ag-cell,.k-grid td': 'color:#000000;-webkit-text-fill-color:#000000;opacity:1', [INP]: 'border:1.5px solid #000000;background-color:#ffffff' }],
       ['grassetto', 'Dati in grassetto', '', 'font-weight:700', { '#app .wgoutput>input,#app .wginput>input,.ag-cell,.k-grid tbody td': 'font-weight:600' }],
@@ -2024,7 +2036,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       }
       cur = { doc: d, inner: inn, frame: fr };
       const g = inn || d;
-      if (/login$/.test(VW[p.view][mob])) login(d, p);
+      if (/login$|^session$/.test(VW[p.view][mob])) login(d, p);
       if (/prog|menu|opz|ctx/.test(p.view)) { if (!mob) panels(d, p); else fill(d); grid(g, p.opt); if (p.view === 'ctx') context(g, p); }
       if (p.view === 'tiles') { panels(d, p); tiles(g, p.opt); }
       if (p.company) for (const e of d.querySelectorAll('.header-company,.application-title-text-company,.mobile-bar-company')) e.textContent = e.textContent.replace('AZIENDA DEMO', p.company);
@@ -2311,7 +2323,18 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const known = e => { const n = NAMES.find(([s]) => is(e, s)); return n ? n[1] : ''; };
   const name = e => known(e) || (cls(e)[0] ? '.' + cls(e)[0] : e.id ? '#' + e.id : e.tagName.toLowerCase());
   /* un clic su testo o icona di un pulsante seleziona il pulsante */
-  const pick = e => { const b = /^(SPAN|I|SVG|PATH|IMG|B)$/i.test(e.tagName) && e.closest('button,.ag-side-button,.k-tabstrip-item,.k-context-menu .k-item,.ag-header-cell'); if (b) return b; if (known(e)) return e;
+  /* involucri anonimi grandi quanto il contenitore (il div attorno a un iframe, a un'immagine): si prende il contenitore con un nome */
+  const sameBox = (a, b) => Math.abs(a.left - b.left) < 3 && Math.abs(a.top - b.top) < 3 && Math.abs(a.right - b.right) < 3 && Math.abs(a.bottom - b.bottom) < 3;
+  function unwrap(e) {
+    if (known(e) && cls(e).length) return e;
+    const r = e.getBoundingClientRect(); let best = e;
+    for (let p = e.parentElement; p && !/^(BODY|HTML)$/.test(p.tagName) && sameBox(p.getBoundingClientRect(), r); p = p.parentElement) {
+      if (known(p)) return p;
+      if (!cls(best).length && !best.id && (cls(p).length || p.id)) best = p;
+    }
+    return best;
+  }
+  const pick = e0 => { const b = /^(SPAN|I|SVG|PATH|IMG|B)$/i.test(e0.tagName) && e0.closest('button,.ag-side-button,.k-tabstrip-item,.k-context-menu .k-item,.ag-header-cell'); if (b) return b; const e = unwrap(e0); if (known(e)) return e;
     /* contenitori larghi senza nome: si sceglie quello che si vede davvero */
     const r = e.getBoundingClientRect(), w = e.ownerDocument.defaultView;
     if (r.width * r.height > w.innerWidth * w.innerHeight * 0.25) for (let n = e; n && n.tagName !== 'HTML'; n = n.parentElement) if (known(n)) return n;
@@ -2364,15 +2387,22 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const id = e.id && !/^(ag-|\d|.*[0-9a-f]{8}-)/.test(e.id) ? '#' + e.id : '', pid = !id && e.closest('[id]:not(#app):not(#webgatePage)');
     if (id) add(id, 'solo'); else if (pid && !/^(ag-|\d|.*[0-9a-f]{8}-)/.test(pid.id)) add('#' + pid.id + ' ' + (k[0] ? '.' + k[0] : tag), 'solo');
     for (const r of L) if (!r.f && !r.st && r.w >= 100 && o.length < 12) add(r.part, 'motore');
+    /* un attributo che distingue l'elemento: il titolo di un tasto, la colonna di una griglia */
+    const AT = ['title', 'col-id', 'name', 'wgname', 'data-n'], av = p => { for (const a of AT) { const v = p.getAttribute(a); if (v && v.length < 60 && !/["\\\n]/.test(v) && !/^ag-Grid/.test(v)) return `[${a}="${v}"]`; } return ''; };
+    const ea = av(e);
+    if (ea && k[0]) { const s1 = '#app .' + k[0] + ea; if (/col-id/.test(ea)) { add(s1, 'colonna'); const rw = e.closest('.ag-row[row-index]'); if (rw) add('#app .ag-row[row-index="' + rw.getAttribute('row-index') + '"] .' + k[0] + ea, 'solo'); } else add(s1, n(s1) === 1 ? 'solo' : 'gruppo'); }
     /* posizione esatta, quando nessun selettore prende solo questo elemento */
     if (!o.some(x => x.n === 1)) {
       let s = '', p = e;
-      for (let i = 0; p && i < 8; i++, p = p.parentElement) {
-        const q = p.id && !/^(ag-|\d|.*[0-9a-f]{8}-)/.test(p.id) ? '#' + p.id : cls(p)[0] && i ? '.' + cls(p)[0] : '', t = q || p.tagName.toLowerCase() + ':nth-child(' + ([...p.parentElement.children].indexOf(p) + 1) + ')';
-        s = t + (s ? '>' + s : ''); if (n(s) === 1) { add(s, 'solo'); if (!k.length) o.unshift(o.pop()); break; }
+      for (let i = 0; p && p.parentElement && i < 14; i++, p = p.parentElement) {
+        const id = p.id && !/^(ag-|\d|.*[0-9a-f]{8}-)/.test(p.id) ? '#' + p.id : '', t = id || p.tagName.toLowerCase() + (cls(p)[0] ? '.' + cls(p)[0] : '') + (av(p) || ':nth-child(' + ([...p.parentElement.children].indexOf(p) + 1) + ')');
+        s = t + (s ? '>' + s : '');
+        if (n(s) === 1) { const q = C.normSel(s); if (!o.some(x => x.s === q)) o.push({ s: q, n: 1, w: 'solo' }); break; }
       }
     }
-    return o.slice(0, 13);
+    const keep = o.slice(0, 13);
+    for (const x of o.slice(13)) if ((x.n === 1 && !keep.some(y => y.n === 1)) || (x.w === 'colonna' && !keep.some(y => y.w === 'colonna'))) keep.push(x);
+    return keep;
   }
   /* posizione nell'albero, per ritrovare l'elemento dopo un ridisegno */
   const path = e => { const p = []; for (let n = e; n.parentElement; n = n.parentElement) p.unshift([...n.parentElement.children].indexOf(n)); return p; };
@@ -2867,7 +2897,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   function imgCard(id) {
     const m = IMG.find(x => x.id === id), u = getImage(m), p = find(C.toCustom(u)), src = blobUrl(p), g = scope ? getImage(m, false, '') : u;
     const x = scope && u !== g ? `<button class="lnk" data-a="imgdel" data-id="${id}">Come il generale</button>` : !scope && m.opt && u ? `<button class="lnk" data-a="imgdel" data-id="${id}">Togli</button>` : '';
-    return `<div class="imgw"><button class="imgb ${/D$/.test(id) ? 'dk' : ''}" id="im_${id}" data-a="img" data-im="${id}" ${m.v ? `data-v="${m.v}"` : ''}><span class="p">${src ? `<img src="${src}" alt="">` : u ? 'File mancante' : 'Clicca o trascina un file'}</span><b>${h(m.l)}</b><small>${h(m.h)}</small>${p || u ? `<small><code>${h(p || u)}</code></small>` : ''}</button>${x}${BGS[id] && u && /^(loghi|login)$/.test(sec) ? `<button class="lnk" data-a="bgopen" data-id="${id}">${bgO === id ? 'Chiudi inquadratura' : 'Inquadra'}</button>` : ''}</div>`;
+    return `<div class="imgw"><button class="imgb ${/D$/.test(id) ? 'dk' : ''}" id="im_${id}" data-a="img" data-im="${id}" ${m.v ? `data-v="${m.v}"` : ''}><span class="p">${src ? `<img src="${src}" alt="">` : u ? 'File mancante' : 'Clicca o trascina un file'}</span><b>${h(m.l)}</b><small>${h(m.h)}</small>${p || u ? `<small><code>${h(p || u)}</code></small>` : ''}${(sh => sh.length ? `<small class="shr">Stesso file anche in: ${h(sh.map(imgL).join(', '))}</small>` : '')(imgShared(m))}</button>${x}${BGS[id] && u && /^(loghi|login)$/.test(sec) ? `<button class="lnk" data-a="bgopen" data-id="${id}">${bgO === id ? 'Chiudi inquadratura' : 'Inquadra'}</button>` : ''}</div>`;
   }
   const bgUnder = L => (L.includes(bgO) ? `<div class="gap">${bgEd(bgO)}</div>` : '');
   function dimCard(g, v) {
@@ -2956,7 +2986,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const nDiff = k => new Set(C.listJs(txt(path('js', k))).concat([...ALL.keys(), FD, FDM, CX, CX + 'Mobile', LB, TH, BK].filter(x => C.getJs(txt(path('js', k)), x).set))).size + C.parseCss(X.strip(txt(path('css', k)))).filter(r => r.decls.length).length + X.list(txt(path('css', k))).size;
 
   const mineR = r => !/^(:root)+:not\((\[data-pbs-off|#_\))/.test(r.sel);
-  let oq = '', chL = [], stg = X.groups[0].g, stH = null;
+  let oq = '', chL = [], stg = X.groups[0].g, stH = null, stF = '';
   const topOpt = () => (scope && devOf(scope).t !== 'pc' ? S.topMob : S.top).map(k => ALL.get(k)).filter(Boolean);
   const R = {
     loghi() {
@@ -2979,30 +3009,34 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
         return `<label class="col"><input type="color" id="c_${r.id}" data-c="${x}" value="${now(x)}"><span><b>${h(r.l)}</b><small>${h(r.h)}</small></span></label>`;
       }).join('');
       const others = scope ? [] : Object.entries(C.countColors(css())).filter(([x]) => !seen.has(x)).sort((a, b) => b[1] - a[1]);
-      return `<h2>Tavolozza</h2><p>Un colore cambia insieme barre, pannelli, tasti e schede.</p>
+      const f = gc(S.FONT, 'font-family') || '', n = X.groups.filter(g => stGet(g.id).v).length;
+      return `<h2>Marchio</h2><p>Le scelte che valgono in tutta l\u2019applicazione. Per un elemento solo, cliccalo nell\u2019anteprima.</p>
+        <h3>Logo</h3>${W2.tutti()}
+        <h3>Colore principale</h3><p class="hintp">Un colore cambia insieme barre, pannelli, tasti e schede.</p>
         ${pr ? `${logoCols.length ? `<div class="chips" style="margin-bottom:10px">${logoCols.map(x => `<button class="btn" data-a="pal" data-x="${x}" aria-label="Usa ${x} dal logo" style="background:${x};width:38px;height:34px"></button>`).join('')}<small style="align-self:center">Colori trovati nel logo</small></div>` : ''}
         <div class="pals">${pals.map(([n, x]) => { const t = tones(pr, x).map(y => y[1]); return `<button class="pal" data-a="pal" data-x="${x}" aria-pressed="${cur === x}"><i>${[0, 1, 2].map(i => `<span style="background:${t[i] || x}"></span>`).join('')}</i>${h(n)}</button>`; }).join('')}</div>` : ''}
-        <h3>Colori base</h3><div class="cols" data-v="prog">${roles}</div>
-        ${others.length ? `<h3>Tutti gli altri</h3>${det('altric', 'Colori presenti nel CSS', others.length, `<div class="in cols">${others.map(([x, n]) => `<label class="col"><input type="color" id="c_${x.slice(1)}" data-c="${x}" value="${now(x)}"><span><code>${now(x)}</code><small>${n} ${n === 1 ? 'punto' : 'punti'}</small></span></label>`).join('')}</div>`)}` : ''}`;
+        ${det('cbase', 'Colori base', '', `<div class="in cols" data-v="prog">${roles}</div>`)}
+        ${others.length ? `<h3>Tutti gli altri</h3>${det('altric', 'Colori presenti nel CSS', others.length, `<div class="in cols">${others.map(([x, n2]) => `<label class="col"><input type="color" id="c_${x.slice(1)}" data-c="${x}" value="${now(x)}"><span><code>${now(x)}</code><small>${n2} ${n2 === 1 ? 'punto' : 'punti'}</small></span></label>`).join('')}</div>`)}` : ''}
+        <h3>Stile d\u2019insieme</h3><p class="hintp">Un clic applica tasti, griglie, campi e login coordinati. Si vede subito nell\u2019anteprima.</p><div class="stg big">${X.sets.map((x, i) => `<button data-a="stset" data-i="${i}"><b>${h(x[0])}</b><small>${h(x[1])}</small></button>`).join('')}${n ? '<button data-a="stset" data-i="-1"><b>Togli tutti</b><small>Resta la custom com\u2019era.</small></button>' : ''}</div>
+        <h3>Carattere</h3><div class="card" data-v="prog">${row('font', 'Carattere', 'Deve essere installato sul dispositivo.', sel('font', S.fonts.some(x => x[0] === f) ? S.fonts : S.fonts.concat([[f, f]]), f))}${optRow(ALL.get('powerb.reposition.fontSize'))}</div>`;
     },
     colori() {
       const V2 = { Mattonelle: 'tiles', 'Login e notifiche': 'login' };
-      return `<h2>Colori per elemento</h2><p>Clicca un elemento nell\u2019anteprima oppure sceglilo qui. Gli altri restano legati alla tavolozza.</p>${S.elems.map(([g, l], i) => det('el' + i, g, l.length, `<div class="in cols">${l.map(elCol).join('')}</div>`, g in V2 ? V2[g] : 'prog')).join('')}`;
+      return `<h2>Tutti i colori</h2><p>L\u2019elenco completo dei colori per elemento. Pi\u00f9 semplice: clicca l\u2019elemento nell\u2019anteprima. Quelli senza scelta seguono il colore principale.</p>${S.elems.map(([g, l], i) => det('el' + i, g, l.length, `<div class="in cols">${l.map(elCol).join('')}</div>`, g in V2 ? V2[g] : 'prog')).join('')}`;
     },
     login() {
       const ml = gc(BOX, 'margin-left'), pos = ml === 'auto' ? 'c' : gc(BOX, 'order') === '2' ? 'r' : 'l';
-      return `<h2>Login</h2><p>Posizione, riquadri e messaggi della pagina di accesso.</p>
+      return `<h2>Login</h2><p>Quello che nell\u2019anteprima non si clicca: posizione, contenuto dei riquadri per lingua, messaggio di benvenuto.</p>
         ${scope ? '<div class="note">PowerB conosce il dispositivo solo dopo la prima scelta: al primissimo accesso si vede il login generale.</div>' : ''}
         <div class="pos">${[['l', 'A sinistra'], ['c', 'Al centro'], ['r', 'A destra']].map(([k, l]) => `<button class="${k}" data-a="pos" data-id="${k}" aria-pressed="${pos === k}"><i></i>${l}</button>`).join('')}</div>
         <div class="card" style="margin-top:12px">${row('sideon', 'Riquadro a lato', pos === 'c' ? 'Con l\u2019accesso al centro resta spento: usa lo sfondo della pagina.' : '', swi('sideon', gc(login, 'display') !== 'none', pos === 'c' ? 'disabled' : ''))}</div>
         <h3 id="wd" tabindex="-1">Riquadri e widgetbox</h3>${boxEd()}
-        <h3>Messaggio di benvenuto</h3>${det('msg', 'Testo per lingua', S.langs.length, `<div class="f2">${S.langs.map(([k, l, d]) => `<label>${l}<input type="text" id="lm_${k}" data-lm="${k}" value="${h(cssTxt(gc('.' + k, '--login-msg')))}" placeholder="${h(d)}"></label>`).join('')}</div>`, 'login')}
-        <h3>Immagini</h3><div class="imgs">${['logo', 'small', 'side', 'page', 'panel'].map(imgCard).join('')}</div>${bgUnder(['logo', 'small', 'side', 'page', 'panel'])}
-        <h3>Misure</h3>${dimCard('login')}`;
+        <h3>Messaggio di benvenuto</h3><p class="hintp">Le schermate dell\u2019anteprima non lo mostrano: si controlla sull\u2019istanza.</p>${det('msg', 'Testo per lingua', S.langs.length, `<div class="f2">${S.langs.map(([k, l, d]) => `<label>${l}<input type="text" id="lm_${k}" data-lm="${k}" value="${h(cssTxt(gc('.' + k, '--login-msg')))}" placeholder="${h(d)}"></label>`).join('')}</div>`, 'login')}
+        <p class="hintp">Logo, sfondi, colori e misure del login: cliccali nell\u2019anteprima. Tutte le immagini sono anche in Immagini.</p>`;
     },
     forme() {
       const f = gc(S.FONT, 'font-family') || '';
-      return `<h2>Forme e misure</h2><p>Carattere, angoli, altezze e dimensioni del testo.</p><div class="card" data-v="prog">${row('font', 'Carattere', 'Deve essere installato sul dispositivo.', sel('font', S.fonts.some(x => x[0] === f) ? S.fonts : S.fonts.concat([[f, f]]), f))}${optRow(ALL.get('powerb.reposition.fontSize'))}</div>
+      return `<h2>Tutte le misure</h2><p>L\u2019elenco completo di altezze e dimensioni. Pi\u00f9 semplice: clicca l\u2019elemento nell\u2019anteprima.</p><h3>Login</h3>${dimCard('login', 'login')}
         <h3>Campi</h3>${dimCard('campi', 'prog')}<h3>Mattonelle</h3>${dimCard('tiles', 'tiles')}<h3>Tasti funzione</h3>${dimCard('tasti', 'prog')}<h3>Griglie</h3>${dimCard('griglie', 'prog')}<h3>Messaggi</h3>${dimCard('messaggi', 'prog')}`;
     },
     opzioni() {
@@ -3097,7 +3131,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     },
     stili() {
       const G = [...new Set(X.groups.map(g => g.g))], L = X.groups.filter(g => g.g === stg), n = X.groups.filter(g => stGet(g.id).v).length;
-      return `<h2>Stili</h2><p>Passa sulle scelte per vederle nell\u2019anteprima, clicca per applicarle. I colori seguono la tavolozza.</p>
+      return `<h2>Tutti gli stili</h2><p>L\u2019elenco completo. Lo stile di un elemento lo trovi anche cliccandolo nell\u2019anteprima. Passa sulle scelte per vederle, clicca per applicarle.</p>
         ${det('sets', 'Parti da un insieme', n ? n + ' scelte attive' : 'un clic per tutto', `<div class="stg">${X.sets.map((x, i) => `<button data-a="stset" data-i="${i}"><b>${h(x[0])}</b><small>${h(x[1])}</small></button>`).join('')}${n ? '<button data-a="stset" data-i="-1"><b>Togli tutti</b><small>Resta la custom com\u2019era.</small></button>' : ''}</div>`)}
         <div class="tabs">${G.map(g => { const k = X.groups.filter(x => x.g === g && stGet(x.id).v).length; return `<button class="btn" data-a="stg" data-x="${h(g)}" aria-pressed="${g === stg}">${h(g)}${k ? ` <i class="nb">${k}</i>` : ''}</button>`; }).join('')}</div>
         ${L.map(g => stCard(g, 'st')).join('')}`;
@@ -3511,7 +3545,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   }
 
   /* ---------- elemento scelto nell'anteprima ---------- */
-  let E = null, elP = '', elT = '', elS = '', elC = [], elB = null, lost = null, edR = '';
+  let E = null, elP = '', elT = '', elS = '', elM = 'one', elC = [], elB = null, lost = null, edR = '', elTT = [];
   const elDoc = () => E && (E.inn ? pv.inner : pv.doc);
   const elNow = () => { const d = elDoc(); return d && E.view === view && E.mob === isMob() && d.body ? Inspect.at(d, E.p) : null; };
   const isMob = () => !!scope && devOf(scope).t !== 'pc';
@@ -3519,7 +3553,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const CAT = () => [...S.elems.flatMap(g => g[1].map(e => ({ s: e.sel, t: 'el', x: e }))), ...Object.values(S.dims).flat().map(d => ({ s: d[2], t: 'dm', x: d })), ...S.vis.flatMap(g => g[1].map(x => ({ s: x.sel, t: 'v', x }))), ...Object.entries(BGS).flatMap(([k, b]) => (b.s || ['#login-top-box']).map(s => ({ s, t: 'im', x: k })))];
   function pickEl(e, keep) {
     const d = e.ownerDocument; E = { inn: d === pv.inner, p: Inspect.path(e), view, mob: isMob() };
-    if (!keep) { elT = ''; elS = ''; } lost = null; bgO = '';
+    if (!keep) { elT = ''; elS = ''; elM = 'one'; } lost = null; bgO = '';
     sec = 'elemento'; if (document.activeElement) document.activeElement.blur(); render(); if (!keep) $('#main').scrollTop = 0;
   }
   const withState = s => (elS ? C.splitSel(s).map(x => x + elS).join(',') : s);
@@ -3577,42 +3611,54 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   function elView() {
     const e = elNow();
     if (!e) return '<h2>Elemento</h2><p>Clicca nell\u2019anteprima quello che vuoi cambiare: un logo, una barra, un campo, una colonna.</p><div class="card empty">Con le schede sopra l\u2019anteprima passi da una schermata all\u2019altra. Per farti accompagnare passo per passo apri la Guida.</div>';
-    const cs = getComputedStyle(e), R1 = Inspect.rules(e, elFiles()), cat = CAT(), sub1 = e.querySelectorAll('*'), near = [e, ...(sub1.length < 9 ? sub1 : [])], own = x => { const k = Inspect.hit(e, x.s); return k && !k.st; }, q = cat.filter(x => near.some(n => { const k = Inspect.hit(n, x.s); return k && !k.st; })), hov = cat.filter(x => { const k = Inspect.hit(e, x.s); return k && k.st && x.t === 'el'; });
+    const cs = getComputedStyle(e), R1 = Inspect.rules(e, elFiles()), cat = CAT(), sub1 = e.querySelectorAll('*'), near = [e, ...(sub1.length < 9 ? sub1 : [])], own = x => { const k = Inspect.hit(e, x.s); return k && !k.st; }, q = cat.filter(x => (x.t === 'im' ? near : [e]).some(n => { const k = Inspect.hit(n, x.s); return k && !k.st; })), hov = cat.filter(x => { const k = Inspect.hit(e, x.s); return k && k.st && x.t === 'el'; });
     const T = Inspect.targets(e, R1, docs(), q.filter(own).sort((a, b) => (a.t === 'im') - (b.t === 'im')).map(x => x.s));
-    if (!elT || !Inspect.hit(e, elT)) elT = T.length ? T[0].s : e.id ? '#' + e.id : e.tagName.toLowerCase();
     for (let i = T.length - 1; i >= 0; i--) if (!mineR({ sel: T[i].s })) T.splice(i, 1);
-    if (!T.length && !mineR({ sel: elT })) elT = e.id ? '#' + e.id : e.tagName.toLowerCase(); else if (!mineR({ sel: elT })) elT = T[0].s;
+    /* \u00abSolo questo\u00bb e \u00abTutti quelli uguali\u00bb: di partenza si cambia solo l'elemento cliccato */
+    const one = T.find(x => x.n === 1 && x.w === 'solo') || T.find(x => x.n === 1), kin = x => C.splitSel(x.s).some(y => /[.[]/.test(y.split(/[\s>+~]+/).pop())), all = T.find(x => x.n > 1 && /catalogo|classe/.test(x.w) && kin(x)) || T.find(x => x.n > 1 && x.w !== 'motore' && kin(x));
+    if (elM === 'one' && !one) elM = all ? 'all' : 'adv';
+    if (elM === 'all' && !all) elM = one ? 'one' : 'adv';
+    const col = T.find(x => x.w === 'colonna');
+    if (elM === 'col' && !col) elM = one ? 'one' : 'adv';
+    if (elM === 'one') elT = one.s; else if (elM === 'all') elT = all.s; else if (elM === 'col') elT = col.s;
+    else if (!elT || !Inspect.hit(e, elT)) elT = (one || T[0] || { s: e.id ? '#' + e.id : e.tagName.toLowerCase() }).s;
+    if (!mineR({ sel: elT })) elT = T.length ? T[0].s : e.id ? '#' + e.id : e.tagName.toLowerCase();
     if (!T.some(x => x.s === elT)) T.unshift({ s: elT, n: docs().reduce((a, d) => a + d.querySelectorAll(Inspect.base(elT)).length, 0), w: 'tuo' });
+    elTT = { one, all, col };
     elC = Inspect.chain(e); const r = e.getBoundingClientRect(), n = T.find(x => x.s === elT).n;
     /* comandi gia' pronti per questo elemento */
     const uq = (t, k) => q.filter((x, i) => x.t === t && q.findIndex(y => y.t === t && k(y.x) === k(x.x)) === i), cols = uq('el', x => x.id).concat(hov), dm = uq('dm', x => x[0]), vs = uq('v', x => x.id), im = [...new Set(q.filter(x => x.t === 'im').map(x => x.x))];
-    const op = [...ALL.values()].filter(o => { const g = Guide.det(o.k); return g && g.s && (g.s[0] === view || /^(prog|menu|opz|ctx)$/.test(view) && /^(prog|opz|ctx)$/.test(g.s[0])) && Inspect.chain(e).slice(0, 4).some(x => Inspect.hit(x, g.s[1])); });
+    const op = [...ALL.values()].filter(o => { const g = Guide.det(o.k); return g && g.s && (g.s[0] === view || /^(prog|menu|opz|ctx)$/.test(view) && /^(prog|opz|ctx)$/.test(g.s[0])) && Inspect.chain(e).slice(0, 2).some(x => Inspect.hit(x, g.s[1])); });
     const ln = LINK.filter(([s]) => e.closest(s)), ready = im.length + cols.length + dm.length + vs.length;
     let bk = null; if (!/url\(/.test(cs.backgroundImage)) for (let n1 = e.parentElement; n1 && !bk; n1 = n1.parentElement) if (/url\(/.test(getComputedStyle(n1).backgroundImage)) bk = n1;
     elB = bk; if (bk) ln.push(['', '', '', '']);
     const cr = R1.filter(x => x.f), er = R1.filter(x => !x.f && x.decls.length), STN = { ':hover': 'al passaggio del mouse', ':focus': 'con il cursore dentro', ':active': 'mentre si preme' }, dead = x => d => x.st ? !!x.off : !x.live || (w => !w || w.r !== x)(Inspect.winner(R1, d.prop));
+    const many = n > 1, tipo = h(Inspect.name(e).replace(/^[.#]/, '')), sty = elStyles(e), forAll = sty || cols.length || dm.length || vs.length;
+    const adv = `<div class="f2 advt"><label class="w">Selettore${sel('elt', T.map(x => [x.s, `${x.n === 1 ? 'Solo questo' : x.n + ' elementi'}: ${x.s.slice(0, 70)}`]).concat([['*', 'Scrivo io il selettore']]), elT)}</label><label>Stato${sel('els', [['', 'Normale'], [':hover', 'Al passaggio del mouse'], [':focus', 'Con il cursore dentro'], [':active', 'Mentre si preme'], ['::before', 'Prima del contenuto'], ['::after', 'Dopo il contenuto']], elS)}</label>${e.closest('form') ? `<label>Solo in un programma<input type="text" id="elp" list="pgms" value="${h(elP)}" placeholder="Tutti, oppure es. XCOIQORV"></label><datalist id="pgms">${pgmL().map(x => `<option value="${h(x)}">`).join('')}</datalist>` : ''}</div>`;
+    const apply = `<div class="card apply"><span class="t">Applica a</span><div class="seg3">${elTT.one ? `<button data-a="elto" data-x="one" aria-pressed="${elM === 'one'}"><b>Solo questo elemento</b><small>Gli altri restano com\u2019erano</small></button>` : ''}${elTT.all ? `<button data-a="elto" data-x="all" aria-pressed="${elM === 'all'}"><b>Tutti quelli uguali</b><small>${elTT.all.n} in questa schermata, e nelle altre</small></button>` : ''}${elTT.col ? `<button data-a="elto" data-x="col" aria-pressed="${elM === 'col'}"><b>Tutta la colonna</b><small>${h(elTT.col.s.replace(/^.*col-id="([^"]*)".*$/, '$1'))}, in ogni riga</small></button>` : ''}<button data-a="elto" data-x="adv" aria-pressed="${elM === 'adv'}"><b>Avanzata</b><small>Selettore, stato, programma</small></button></div>${elM === 'adv' ? adv : ''}<small class="mid">${many ? `Cambiano ${n} elementi in questa schermata: li vedi evidenziati.` : 'Cambia solo l\u2019elemento evidenziato.'}${elS ? ' Stato: ' + h(STN[elS] || elS) + '.' : ''}${elP ? ' Solo nel programma ' + h(elP) + '.' : ''}</small></div>`;
     return `${propsL()}<nav class="crumb" aria-label="Contenitori">${elC.map((x, i) => `<button data-a="elup" data-i="${i}" aria-current="${!i}">${h(Inspect.name(x))}</button>`).reverse().join('')}${[...e.children].filter(x => x.getBoundingClientRect().width > 1 && !/^(STYLE|SCRIPT|BR)$/.test(x.tagName)).slice(0, 6).map(x => `<button class="in" data-a="elin" data-i="${[...e.children].indexOf(x)}">${h(Inspect.name(x))}</button>`).join('')}</nav>
       <h2>${h(Inspect.name(e))}</h2><p>${Math.round(r.width)} \u00d7 ${Math.round(r.height)} <code>${h((e.id && !/^ag-|[0-9a-f]{8}-/.test(e.id) ? '#' + e.id : e.tagName.toLowerCase()) + [...e.classList].slice(0, 4).map(c => '.' + c).join(''))}</code></p>
       ${lost ? `<div class="note">${h(lost.p)} \u00e8 scritto, ma decide un\u2019altra regola: <code>${h(lost.w.sel.slice(0, 120))}</code> ${lost.w.f ? `in ${h(lost.w.f)}` : 'del ' + lost.w.src}.<br><button class="lnk" data-a="elboost">Dai la precedenza alla mia</button>${lost.w.f === path('css') ? '<button class="lnk" data-a="elwin">Cambia quella</button>' : ''}</div>` : ''}
-      ${elStyles(e)}
-      ${ready ? `<h3>Immagini, colori e misure</h3>${im.map(k => imgCard(k) + (BGS[k] && getImage(IMG.find(m => m.id === k)) ? (bgO === k ? bgEd(k) : `<button class="btn wide1" data-a="bgopen" data-id="${k}">Inquadra l\u2019immagine</button>`) : '')).join('')}${cols.length ? `<div class="cols">${cols.map(x => elCol(x.x || x)).join('')}</div>` : ''}${dm.length || vs.length ? `<div class="card gap">${dm.map(x => dimRow(x.x)).join('')}${vs.map(x => visRow(x.x)).join('')}</div>` : ''}` : ''}
-      ${ln.length ? `<div class="chips gap">${ln.map(([, s, k, l]) => !l ? `<button class="btn" data-a="elbk">Immagine dietro: ${h(Inspect.name(bk))}</button>` : `<button class="btn" data-a="cgo" data-s="${s}" data-k="${k}">${l}</button>`).join('')}</div>` : ''}
-      ${op.length ? det('elop', 'Opzioni di comportamento', op.length, op.map(o => optRow(o)).join('')) : ''}
-      <h3>Ogni altro dettaglio</h3><div class="card f2"><label class="w">Vale per${sel('elt', T.map(x => [x.s, `${x.n === 1 ? 'Solo questo' : x.n + ' elementi'}: ${x.s.slice(0, 70)}`]).concat([['*', 'Scrivo io il selettore']]), elT)}</label><label>Stato${sel('els', [['', 'Normale'], [':hover', 'Al passaggio del mouse'], [':focus', 'Con il cursore dentro'], [':active', 'Mentre si preme'], ['::before', 'Prima del contenuto'], ['::after', 'Dopo il contenuto']], elS)}</label><label>Visibilit\u00e0<button class="btn" data-a="elhide">${gc(elSel(), 'display') === 'none' ? 'Mostra di nuovo' : 'Nascondi'}</button></label>${e.closest('form') ? `<label class="w">Solo in un programma<input type="text" id="elp" list="pgms" value="${h(elP)}" placeholder="Tutti. Oppure il formato video, es. XCOIQORV"></label><datalist id="pgms">${pgmL().map(x => `<option value="${h(x)}">`).join('')}</datalist>` : ''}</div>
-      ${n > 1 ? `<small class="mid">Nella schermata cambiano ${n} elementi uguali.</small>` : ''}
+      ${apply}
+      ${(() => { const o = ['background-image', 'content'].map(q => [q, C.getCss(txt(path('css')), elSel(), q)]).find(x => /url\(/.test(x[1] || '')); return o && im.length ? `<div class="note">Qui c\u2019\u00e8 un\u2019immagine solo per questo punto: <code>${h(C.toCustom(C.unquote(o[1])) || C.unquote(o[1]))}</code>. Gli altri punti usano quella qui sotto. <button class="lnk" data-a="eldel" data-p="${o[0]}">Togli e usa quella comune</button></div>` : ''; })()}
+      ${im.length ? `<h3>Immagine</h3>${im.map(k => imgCard(k) + (BGS[k] && getImage(IMG.find(m => m.id === k)) ? (bgO === k ? bgEd(k) : `<button class="btn wide1" data-a="bgopen" data-id="${k}">Inquadra l\u2019immagine</button>`) : '')).join('')}` : ''}
+      <h3>${many ? 'Aspetto di questi elementi' : 'Aspetto di questo elemento'}</h3>
+      <div class="chips gap"><button class="btn" data-a="elhide">${gc(elSel(), 'display') === 'none' ? 'Mostra di nuovo' : 'Nascondi'}</button>${ln.map(([, s2, k, l]) => !l ? `<button class="btn" data-a="elbk">Immagine dietro: ${h(Inspect.name(bk))}</button>` : `<button class="btn" data-a="cgo" data-s="${s2}" data-k="${k}">${l}</button>`).join('')}</div>
       ${PR.map(([t, L], i) => det('pr' + i, t, L.filter(d => C.getCss(txt(path('css')), elSel(), d[1]) !== null).length || '', L.map(d => elRow(d, R1, cs)).join('') + (t === 'Sfondo' && !elS ? (bgO === '@' ? bgEd('@') : `<div class="row"><button class="btn" data-a="${/url\(/.test(cs.backgroundImage) ? 'bgopen' : 'img'}" data-id="@" data-im="el">${/url\(/.test(cs.backgroundImage) ? 'Inquadra l\u2019immagine di sfondo' : 'Metti un\u2019immagine di sfondo'}</button></div>`) : ''))).join('')}
-      <div class="card f2"><label>Altra propriet\u00e0<input type="text" id="epn" list="props" placeholder="es. outline"></label><label>Valore<input type="text" id="epv" placeholder="es. 2px solid red"></label><button class="btn w" data-a="eladd">Aggiungi</button></div>
-      <h3>Regole della custom su questo elemento</h3>${cr.length ? cr.map(x => (x.f === path('css') ? ruleEd(x.f, x.r, x.i, { dead: dead(x), st: x.st ? STN[x.st] || x.st : '' }) : roRule(x, 'Cambiala solo qui', `data-a="rcopy" data-i="${x.i}"`, dead(x)))).join('') : '<div class="card empty">Nessuna: l\u2019aspetto viene dal motore e dal tema.</div>'}
+      ${det('epx', 'Altra propriet\u00e0 CSS', '', '<div class="f2"><label>Propriet\u00e0<input type="text" id="epn" list="props" placeholder="es. outline"></label><label>Valore<input type="text" id="epv" placeholder="es. 2px solid red"></label><button class="btn w" data-a="eladd">Aggiungi</button></div>')}
+      ${forAll ? `<h3>${elTT.all ? `Per tutti gli elementi \u00ab${tipo}\u00bb` : 'Stili e colori pronti'}</h3><p class="hintp">Queste scelte valgono in tutta l\u2019applicazione, non solo per l\u2019elemento evidenziato.</p>${sty}${cols.length ? `<div class="cols">${cols.map(x => elCol(x.x || x)).join('')}</div>` : ''}${dm.length || vs.length ? `<div class="card gap">${dm.map(x => dimRow(x.x)).join('')}${vs.map(x => visRow(x.x)).join('')}</div>` : ''}` : ''}
+      ${op.length ? det('elop', 'Opzioni di comportamento', op.length, op.map(o => optRow(o)).join('')) : ''}
+      <h3>Regole</h3>${det('elcr', 'Regole della custom su questo elemento', cr.length, cr.length ? cr.map(x => (x.f === path('css') ? ruleEd(x.f, x.r, x.i, { dead: dead(x), st: x.st ? STN[x.st] || x.st : '' }) : roRule(x, 'Cambiala solo qui', `data-a="rcopy" data-i="${x.i}"`, dead(x)))).join('') : '<div class="in empty">Nessuna: l\u2019aspetto viene dal motore e dal tema.</div>')}
       ${det('elmot', 'Regole di motore e tema', er.length, openD.has('elmot') ? `<div class="in">${er.slice(0, 60).map((x, i) => roRule(x, 'Copia nella custom', `data-a="elcopy" data-i="${i}"`, dead(x))).join('')}</div>` : '<div class="in empty">Riapri per vederle.</div>')}`;
   }
   /* stili e add-on che riguardano l'elemento scelto */
   function elStyles(e) {
-    const near = Inspect.chain(e).slice(0, 4), on = s => s && near.findIndex(x => { try { return x.matches(s); } catch (y) { return false; } });
-    const L = X.groups.map(g => [on(g.sel), g]).filter(x => x[0] !== '' && x[0] >= 0).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]);
+    /* solo gli stili dell'elemento scelto: quelli dei contenitori si trovano cliccando il contenitore */
+    const L = X.groups.filter(g => g.sel && C.splitSel(g.sel).some(s => { try { return e.matches(s); } catch (y) { return false; } })).slice(0, 6);
     const t = e.closest('button.fkeysButton'), c = e.closest('.ag-cell[col-id]'), q = [];
     if (t && t.title) q.push(`<button class="btn" data-a="adtasto" data-x="${h(t.title)}">Cambia solo \u00ab${h(t.title)}\u00bb</button>`);
     if (c && c.textContent.trim() && !/^(rowNumber|ag-Grid)/.test(c.getAttribute('col-id'))) q.push(`<button class="btn" data-a="adcella" data-n="${h(c.getAttribute('col-id'))}" data-x="${h(c.textContent.trim().slice(0, 30))}">Colora le righe con \u00ab${h(c.textContent.trim().slice(0, 18))}\u00bb</button>`);
-    return L.length || q.length ? `<h3>Stili pronti</h3>${q.length ? `<div class="chips gap">${q.join('')}</div>` : ''}${L.map((g, i) => stCard(g, i ? 'se' : '')).join('')}` : '';
+    return L.length || q.length ? `${q.length ? `<div class="chips gap">${q.join('')}</div>` : ''}${L.map((g, i) => stCard(g, i ? 'se' : '')).join('')}` : '';
   }
   /* campione disegnato sul pulsante */
   function smp(g, o) {
@@ -3625,7 +3671,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const b = (v, t, d, sm) => `<button data-a="stl" data-g="${g.id}" data-x="${h(v)}" aria-pressed="${cur === v}">${sm}<b>${h(t)}</b>${d ? `<small>${h(d)}</small>` : ''}</button>`;
     const no = f ? '<span class="smp nil"></span>' : '';
     const body = `<div class="stg ${g.big ? 'big' : ''}">${b('', scope ? 'Come il generale' : 'Com\u2019era', scope ? (s.gen ? X.choice(g, s.gen)[1] : 'Nessuna scelta') : '', no)}${scope && s.gen ? b('-', 'Spento qui', '', no) : ''}${g.o.map(x => b(x[0], x[1], x[2], smp(g, x))).join('')}</div>${g.w ? `<p class="hintp">${h(g.w)}</p>` : ''}${g.ist ? `<p class="hintp">${h(g.ist)}</p>` : ''}`;
-    const val = `<span class="cur ${o ? 'on' : ''}">${h(o ? o[1] : 'Com\u2019era')}</span>`;
+    const val = `${g.ist ? '<span class="badge" title="Nell\u2019anteprima non c\u2019\u00e8: si vede sull\u2019istanza">Solo sull\u2019istanza</span>' : ''}<span class="cur ${o ? 'on' : ''}">${h(o ? o[1] : 'Com\u2019era')}</span>`;
     return k ? `<details class="card stc" id="st_${g.id}" tabindex="-1" data-d="${k + g.id}" data-v="${g.v}" ${openD.has(k + g.id) ? 'open' : ''}><summary>${h(g.l)}${val}</summary>${body}</details>` : `<div class="card stc" id="st_${g.id}" tabindex="-1" data-v="${g.v}"><div class="sth">${h(g.l)}${val}</div>${body}</div>`;
   }
   /* ---------- add-on ---------- */
@@ -3686,8 +3732,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
   /* ---------- disegno ---------- */
   const I = { stili: '<rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="3.5"/><path d="M3 15h8M3 19h8"/><rect x="13" y="14" width="8" height="6"/>', addon: '<path d="M10 4a2 2 0 1 1 4 0v2h4v4h1a2 2 0 1 1 0 4h-1v5H5v-5H4a2 2 0 1 1 0-4h1V6h5z"/>', undo: '<path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/>', spot: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>', tasto: '<path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/>', elemento: '<path d="m5 4 14 7-6 2-2 6z"/>', inizio: '<path d="M5 3v18M5 4h13l-3 4 3 4H5"/>', loghi: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/>', temi: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/>', marchio: '<path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/>', colori: '<path d="M12 3s7 7 7 11.5a7 7 0 0 1-14 0C5 10 12 3 12 3z"/>', login: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M11 4v16M14 9h3M14 13h3"/>', forme: '<path d="M4 20V10a6 6 0 0 1 6-6h10M4 20h16V4"/>', opzioni: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', pannelli: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9v11M16 9v11M3 9h18"/>', classi: '<path d="M9 4c-3 0-2 7-5 8 3 1 2 8 5 8M15 4c3 0 2 7 5 8-3 1-2 8-5 8"/>', dispositivi: '<rect x="3" y="5" width="12" height="11" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M6 20h6"/>', codice: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>', esporta: '<path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M4 20h16"/>', home: '<path d="M4 11 12 4l8 7v9H4z"/>' };
-  const NAV = [['elemento', 'Elemento'], ['guida', 'Guida'], ['stili', 'Stili'], ['addon', 'Add-on'], ['loghi', 'Immagini'], ['marchio', 'Tavolozza'], ['colori', 'Colori'], ['forme', 'Forme'], ['login', 'Login'], ['opzioni', 'Opzioni'], ['pannelli', 'Pannelli'], ['temi', 'Temi'], ['dispositivi', 'Dispositivi'], ['classi', 'Classi CSS'], ['codice', 'Codice'], ['esporta', 'Esporta'], ['modifiche', 'Modifiche']];
-  const MENU = ['Principale', ['elemento', 'Elemento', ['elemento']], ['inizio', 'Guida', ['guida']], ['stili', 'Stili', ['stili']], ['marchio', 'Aspetto', ['loghi', 'marchio', 'colori', 'forme']], ['login', 'Login', ['login']], 'Strumenti', ['addon', 'Add-on', ['addon']], ['opzioni', 'Funzioni', ['opzioni', 'pannelli', 'temi']], ['dispositivi', 'Dispositivi', ['dispositivi']], ['codice', 'Avanzate', ['classi', 'codice']], 0, ['esporta', 'Esporta', ['esporta', 'modifiche']]];
+  const NAV = [['elemento', 'Modifica'], ['guida', 'Guida'], ['stili', 'Tutti gli stili'], ['addon', 'Add-on'], ['loghi', 'Immagini'], ['marchio', 'Marchio'], ['colori', 'Tutti i colori'], ['forme', 'Tutte le misure'], ['login', 'Login'], ['opzioni', 'Opzioni'], ['pannelli', 'Pannelli'], ['temi', 'Temi'], ['dispositivi', 'Dispositivi'], ['classi', 'Classi CSS'], ['codice', 'Codice'], ['esporta', 'Esporta'], ['modifiche', 'Modifiche']];
+  const MENU = ['Principale', ['elemento', 'Modifica', ['elemento']], ['inizio', 'Guida', ['guida']], ['marchio', 'Marchio', ['marchio']], ['loghi', 'Immagini', ['loghi']], ['login', 'Login', ['login']], 'Strumenti', ['addon', 'Add-on', ['addon']], ['opzioni', 'Funzioni', ['opzioni', 'pannelli', 'temi']], ['dispositivi', 'Dispositivi', ['dispositivi']], ['codice', 'Avanzate', ['stili', 'colori', 'forme', 'classi', 'codice']], 0, ['esporta', 'Esporta', ['esporta', 'modifiche']]];
   const VIEW = { loghi: 'login', marchio: 'prog', temi: 'prog', colori: 'prog', login: 'login', forme: 'prog', opzioni: 'prog', pannelli: 'prog', dispositivi: 'prog', addon: 'prog' };
   const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
@@ -3763,6 +3809,16 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const dc = scope && find(dn(scope, 'css')); if (dc) t += '\n' + out(dc);
     if (stH) { const g = X.byId.get(stH.g), o = X.choice(g, stH.x); for (const q of X.list(t).keys()) if (q === stH.g) while (X.list(t).has(q)) t = X.putRaw(t, q, null); if (o) t += '\n' + X.styleCss(g, stH.x, ((c) => ({ p: now(c.p), d: now(c.d), l: now(c.l) }))(cols()), true); }
     t += stateCss(t);
+    /* stili con stati (passaggio del mouse, cursore dentro): si mostrano fissi su un elemento dell'anteprima */
+    const DS = /:(hover|focus-visible|focus-within|focus|active)\b/g, dg = stH ? { g: stH.g, x: stH.x || stGet(stH.g).v } : stF && /^(stili|elemento|guida|marchio)$/.test(sec) ? { g: stF, x: stGet(stF).v } : null, demo = [];
+    if (dg && dg.x && dg.x !== '-') {
+      const g = X.byId.get(dg.g), c0 = cols(), q = X.choice(g, dg.x);
+      if (q) for (const r of C.allRules(X.styleCss(g, dg.x, { p: now(c0.p), d: now(c0.d), l: now(c0.l) }, true))) for (const sp of C.splitSel(r.sel)) if (DS.test(sp)) {
+        DS.lastIndex = 0; const f = sp.replace(DS, '[data-pbsh]'); demo.push(f.slice(0, f.indexOf('[data-pbsh]')).replace(DS, '') || '*');
+        t += `\n${f}{${r.decls.map(d => `${d.prop}:${d.value}!important`).join(';')}}`;
+      }
+      DS.lastIndex = 0;
+    }
     const fd = gj(FD).value, pn = fd && fd.panels, on = k => V(k) !== false, lg = view === 'login' || view === 'session', cx = gj(CX).value, ctx = (Array.isArray(cx) ? cx : C.getJs(std.js, CX).value || []).map(k => [k, S.ctx[k] || k]);
     let zones = null;
     if (pn) { zones = {}; for (const x of ['top2', 'left1', 'right1']) zones[x] = (Array.isArray(pn[x]) ? pn[x] : []).map(y => ({ name: y.name, open: y.open, show: y.show, type: y.type, title: y.title && typeof y.title === 'object' ? y.title['it-IT'] : y.title || S.panels[y.name] || y.name })); }
@@ -3783,6 +3839,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       d.querySelectorAll('.k-grid-content tbody>tr:nth-child(3)').forEach(x => x.classList.toggle('k-state-selected', sg));
     }
     const e = sec === 'elemento' && elNow(); if (e && elS) e.setAttribute('data-pbst', '');
+    for (const d of docs()) d.querySelectorAll('[data-pbsh]').forEach(x => x.removeAttribute('data-pbsh'));
+    for (const q of [...new Set(demo)]) { let x = null; for (const d of docs()) { try { x = [...d.querySelectorAll(q)].find(y => y.getBoundingClientRect().width > 0); } catch (y) { /* selettore non valido */ } if (x) break; } if (x) x.setAttribute('data-pbsh', ''); }
     mark(); $('#box').hidden = true;
   }
 
@@ -3802,7 +3860,15 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     b.style.cssText = `left:${r.left + a}px;top:${top}px;width:${r.width}px;height:${r.height}px;border-width:${2 * k}px`;
     b.className = top < 34 * k ? 'in' : ''; b.firstElementChild.textContent = t; b.firstElementChild.style.fontSize = 12.5 * k + 'px';
   }
-  function mark() { const e = sec === 'elemento' && elNow(), b = $('#selb'); if (e) place(b, e, Inspect.name(e)); else b.hidden = true; }
+  function mark() {
+    const e = sec === 'elemento' && elNow(), b = $('#selb'), m = $('#multi'); if (e) place(b, e, Inspect.name(e)); else b.hidden = true;
+    /* con \u00abTutti quelli uguali\u00bb si vedono tutti gli elementi che cambiano */
+    let L = [];
+    if (e && elT) { const bs = C.splitSel(elT).map(Inspect.base).join(','); for (const d of docs()) try { L.push(...d.querySelectorAll(bs)); } catch (x) { /* selettore non valido */ } }
+    L = L.filter(x => x !== e && x.getBoundingClientRect().width).slice(0, 120);
+    m.innerHTML = L.map(() => '<i></i>').join('');
+    L.forEach((x, i) => { const r = x.getBoundingClientRect(), [a, c] = offs(x.ownerDocument), k = Math.max(1, 1 / kS); m.children[i].style.cssText = `left:${r.left + a}px;top:${r.top + c}px;width:${r.width}px;height:${r.height}px;border-width:${1.5 * k}px`; });
+  }
   /* fa vedere dove agisce un comando */
   let sT = 0;
   function spot(s) {
@@ -3846,7 +3912,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     for (const g of S.groups) for (const o of g.options) L.push([o.l, g.title, 'opzioni', 'op:' + o.k, o.k + ' ' + (o.h || '')]);
     for (const [g, l] of S.vis) for (const x of l) L.push(['Mostra o nascondi: ' + x.l, g, 'opzioni', 'v:' + x.id]);
     for (const d of devList()) L.push([`Configura ${d.l} (${d.k})`, 'Dispositivo', 'scope', d.k]);
-    L.push(['Configura tutti i dispositivi', 'Dispositivo', 'scope', ''], ['Messaggio di benvenuto', 'Login', 'login', 'wd'], ['Carattere', 'Forme', 'forme', 'font:'], ['Widgetbox', 'Login', 'login', 'wd'], ['Menu del tasto destro', 'Pannelli', 'pannelli', 'cx']);
+    L.push(['Configura tutti i dispositivi', 'Dispositivo', 'scope', ''], ['Messaggio di benvenuto', 'Login', 'login', 'wd'], ['Carattere', 'Marchio', 'marchio', 'font:'], ['Widgetbox', 'Login', 'login', 'wd'], ['Menu del tasto destro', 'Pannelli', 'pannelli', 'cx']);
     for (const g of X.groups) { L.push([g.l, 'Stile', 'stili', 'st:' + g.id]); for (const o of g.o) L.push([g.l + ': ' + o[1], 'Stile', 'stili', 'st:' + g.id, o[2]]); }
     for (const a of X.addons) L.push([a.l, 'Add-on', 'addon', 'ad:' + a.id, a.h]);
     for (const x of S.extras) L.push([x.l, 'Classe', 'classi', 'x:' + x.id]);
@@ -3893,6 +3959,21 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   const hasWhite = () => WHITE.every(c => gc(c[0], c[1]) !== null);
   const lowLogo = () => { const r = roleHex(S.colors[0]); return !!(r && logoCols[0] && contrast(logoCols[0], now(r)) < 1.8 && !hasWhite()); };
   function whiteLogo() { wcRaw(WHITE); }
+  /* domanda con scelte: torna la chiave scelta, null se si annulla */
+  function ask(title, text, L) {
+    return new Promise(res => {
+      const d = $('#ask'), f = $('#askf');
+      f.innerHTML = `<h2 id="askt">${h(title)}</h2>${text ? `<p>${h(text)}</p>` : ''}<div class="askl">${L.map((x, i) => `<button type="submit" value="${h(x.k)}" class="${i ? '' : 'pri'}"><b>${h(x.l)}</b>${x.d ? `<small>${h(x.d)}</small>` : ''}</button>`).join('')}</div><div class="end"><button type="submit" value="" class="btn">Annulla</button></div>`;
+      d.onclose = () => { d.onclose = null; res(d.returnValue || null); };
+      d.returnValue = ''; d.showModal();
+    });
+  }
+  /* altri punti che mostrano lo stesso file */
+  const imgL = x => x.l + (x.g === 'Con tema scuro' ? ' (tema scuro)' : '');
+  const imgFile = m => find(C.toCustom(getImage(m))) || null;
+  const imgShared = m => { const f = imgFile(m); return f ? IMG.filter(x => x.id !== m.id && imgFile(x) === f) : []; };
+  /* l'elemento scelto mostra l'immagine da solo (sfondo o img): si puo' cambiare solo li' */
+  const hereImg = () => { const e = sec === 'elemento' && elNow(); if (!e) return null; return e.tagName === 'IMG' ? 'img' : /url\(/.test(getComputedStyle(e).backgroundImage) ? 'bg' : null; };
   async function gotImage(t, file) {
     if (!/^image\//.test(file.type) && !/\.ico$/i.test(file.name)) { toast('Scegli un file immagine.'); return; }
     if (t === 'wz') return wzLogo(file);
@@ -3902,7 +3983,19 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     else if (t === 'el') { const s = elSel(); wcRaw([[s, 'background-image', `url("../custom/${cssSafe(p)}")`], [s, 'background-size', 'cover'], [s, 'background-position', '50% 50%'], [s, 'background-repeat', 'no-repeat']]); bgO = '@'; openD.add('pr1'); }
     else if (t === 'w' || t === 'w2') setWidget(t === 'w' ? 'logo' : 'logo2', p, true);
     else {
-      for (const id of t === 'tutti' ? ['logo', 'primary', 'secondary', 'logout'] : [t]) setImage(IMG.find(m => m.id === id), p, true);
+      let ids = t === 'tutti' ? ['logo', 'primary', 'secondary', 'logout'] : [t];
+      if (t !== 'tutti') {
+        const m = IMG.find(x => x.id === t), sh = imgShared(m), hk = !m.html && !m.js && hereImg(), L = [{ k: 'slot', l: 'Ovunque compare \u00ab' + m.l + '\u00bb', d: m.h || '' }];
+        if (sh.length) L.push({ k: 'file', l: 'Tutti i punti con ' + imgFile(m), d: [m].concat(sh).map(imgL).join(', ') });
+        if (hk) L.unshift({ k: 'here', l: 'Solo questo punto', d: Inspect.name(elNow()) + ': gli altri punti restano come sono' });
+        if (L.length > 1) {
+          const k = await ask('Dove metti la nuova immagine?', `${m.l} compare in pi\u00f9 punti dell\u2019applicazione.`, L);
+          if (!k) { undo.pop(); render(); return; }
+          if (k === 'here') { const s2 = elSel(), u = `url("../custom/${cssSafe(p)}")`; wcRaw(hk === 'img' ? [[s2, 'content', u]] : [[s2, 'background-image', u]]); touch(); render(); return; }
+          if (k === 'file') ids = [t].concat(sh.map(x => x.id));
+        }
+      }
+      for (const id of ids) setImage(IMG.find(m => m.id === id), p, true);
       if (/^(logo|primary|secondary|tutti)$/.test(t)) logoCols = await dominant(blobUrl(p));
     }
     render();
@@ -3947,7 +4040,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     setv(d) { setOpt(d.k, JSON.parse(d.x)); render(); },
     inf(d) { const k = 'op' + d.k; openD[openD.has(k) ? 'delete' : 'add'](k); render(); },
     stg(d) { stg = d.x; const g = X.groups.find(x => x.g === stg); view = g.v; openD.add('st' + g.id); render(); },
-    stl(d) { stH = null; const g = X.byId.get(d.g); if (sec !== 'elemento' && view !== g.v) view = g.v; stSet(d.g, d.x); render(); },
+    stl(d) { stH = null; stF = d.g; const g = X.byId.get(d.g); if (sec !== 'elemento' && view !== g.v) view = g.v; stSet(d.g, d.x); render(); },
     stset(d) { const s = X.sets[+d.i]; push(); for (const g of X.groups) { const v = s ? s[2][g.id] || '' : ''; if (scope ? v || offIds().includes(g.id) : v || stGet(g.id).v) stRaw(g.id, v); } touch(); render(); toast(s ? `Insieme \u00ab${s[0]}\u00bb applicato. Ogni scelta si pu\u00f2 ancora cambiare.` : 'Stili tolti.'); },
     adadd(d) { const a = X.adById.get(d.n), r = a.f.find(f => f[2] === 'rows'), o = clone(adGet(d.n)); o[r[0]].push(X.blank(r[4])); adSet(d.n, o); render(); },
     addel(d) { const a = X.adById.get(d.n), r = a.f.find(f => f[2] === 'rows')[0], o = clone(adGet(d.n)); o[r].splice(+d.i, 1); adSet(d.n, o[r].length ? o : null); render(); },
@@ -3956,6 +4049,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     adcella(d) { const o = clone(adGet('coloririghe') || { ...X.blank(X.adById.get('coloririghe').f), righe: [] }); o.righe = o.righe.filter(r => r.col); o.righe.push({ ...X.blank(X.adById.get('coloririghe').f[0][4]), col: d.n, op: 'ug', val: d.x }); adSet('coloririghe', o); goTo('addon', 'ad:coloririghe', true); },
     spot(d) { const s = Guide.det(d.k).s; if (view !== s[0]) { view = s[0]; pvbar(); draw(); } spot(s[1]); },
     elup(d) { pickEl(elC[+d.i]); },
+    elto(d) { elM = d.x; if (d.x !== 'adv') { elS = ''; elP = ''; } lost = null; bgO = ''; render(); },
     elbk() { pickEl(elB); },
     elin(d) { pickEl(elNow().children[+d.i]); },
     elhide() { const v = gc(elSel(), 'display') === 'none'; elSetL([['display', v ? (scope && gc(elSel(), 'display', '') === 'none' ? 'revert' : null) : 'none']]); render(); },
@@ -4226,7 +4320,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   document.addEventListener('pointerup', () => { if (dg) { dg = null; render(); } });
   document.addEventListener('wheel', e => { if (e.target.id !== 'bgm') return; e.preventDefault(); const q = rendered(bgS(bgT(bgO))); if (q) { const p = Math.max(5, Math.min(400, Math.round(q[0] / bgN.bw * 100 * (e.deltaY < 0 ? 1.06 : 0.94)))); bgSet('z', p, 'bgz'); } }, { passive: false });
   new ResizeObserver(drawSoon).observe($('#stage'));
-  const hov = b => { const n = b && b.dataset.x !== '' && b.dataset.x !== '-' ? { g: b.dataset.g, x: b.dataset.x } : b ? { g: b.dataset.g, x: '' } : null; if (JSON.stringify(n) === JSON.stringify(stH)) return; stH = n; if (n && sec !== 'elemento') { const v = X.byId.get(n.g).v; if (view !== v) { view = v; pvbar(); } } drawSoon(); };
+  const hov = b => { const n = b && b.dataset.x !== '' && b.dataset.x !== '-' ? { g: b.dataset.g, x: b.dataset.x } : b ? { g: b.dataset.g, x: '' } : null; if (JSON.stringify(n) === JSON.stringify(stH)) return; stH = n; if (n) stF = n.g; if (n && sec !== 'elemento') { const v = X.byId.get(n.g).v; if (view !== v) { view = v; pvbar(); } } drawSoon(); };
   $('#main').addEventListener('mouseover', e => hov(e.target.closest('[data-a=stl]')));
   $('#main').addEventListener('mouseleave', () => hov(null));
   /* larghezza del pannello: trascinando, con le frecce, doppio clic per tornare come prima */

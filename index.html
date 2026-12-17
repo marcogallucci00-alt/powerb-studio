@@ -2019,6 +2019,14 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     const R = new Map(); for (const c of t.content.querySelectorAll('.ag-row .ag-cell')) R.set(c.closest('.ag-row').getAttribute('row-index') + c.getAttribute('col-id'), c.innerHTML);
     for (const c of d.querySelectorAll('.ag-row .ag-cell')) if (!c.childNodes.length) c.innerHTML = R.get(c.closest('.ag-row').getAttribute('row-index') + c.getAttribute('col-id')) || '';
   }
+  /* senza powerb.responsive.showSecondTopBar il motore non crea la barra dei tasti sotto il titolo:
+     la testata e lo spazio sopra il programma prendono l'altezza della sola prima riga, come fa il motore misurandola */
+  function noRow2(d) {
+    const r2 = d.querySelector('.mobile-header-row2'), hd = d.querySelector('.mobile-header'); if (!r2 || !hd) return;
+    r2.remove(); hd.style.height = ''; const k = Math.ceil(hd.getBoundingClientRect().height); hd.style.height = k + 'px';
+    for (const c of d.querySelectorAll('.container-prog')) if (c.style.paddingTop) { c.style.paddingTop = k + 'px'; c.style.maxHeight = c.style.minHeight = `calc(var(--vh, 1vh) * 100 - ${k}px)`; }
+    for (const c of d.querySelectorAll('.wg-context-mobile')) if (c.style.top) c.style.top = k + 'px';
+  }
   /* i tiles senza dimensione nel menu seguono l'opzione defaultTileSize */
   function tiles(d, o) { for (const e of d.querySelectorAll('.wg-tiles-tile[data-dim]')) e.className = e.className.replace(/wg-tiles-[sml]\b/, 'wg-tiles-' + (['s', 'm', 'l'][+o.tile] || 's')); }
   function context(d, p) {
@@ -2079,6 +2087,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       cur = { doc: d, inner: inn, frame: fr };
       const g = inn || d;
       if (/login$|^session$/.test(VW[p.view][mob])) login(d, p);
+      if (mob && p.opt.row2 === false) noRow2(d);
       if (/prog|menu|opz|ctx/.test(p.view)) { if (!mob) panels(d, p); else fill(d); grid(g, p.opt); if (p.view === 'ctx') context(g, p); }
       if (p.view === 'tiles') { panels(d, p); tiles(g, p.opt); }
       if (p.company) for (const e of d.querySelectorAll('.header-company,.application-title-text-company,.mobile-bar-company')) e.textContent = e.textContent.replace('AZIENDA DEMO', p.company);
@@ -2912,7 +2921,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   }
   const defOf = o => (o.t === 'bool' ? !!o.d : o.d);
   /* opzioni che l'anteprima rifa' davvero; le altre cambiano il comportamento e si provano sull'istanza */
-  const PVK = new Set(['powerb.grid.version', 'powerb.grid.showRowLine', 'powerb.grid.showCheckboxes', 'powerb.grid.hideHeaderColumns', 'powerb.aggrid.statusBar', 'powerb.grid.sidebarMode', 'powerb.tiles.defaultTileSize', 'powerb.aggrid.showHierarchyPanel', 'powerb.custom.viewVersion', 'fixedCompanyName', 'powerb.loader.avoidUserPassSave']);
+  const PVK = new Set(['powerb.grid.version', 'powerb.grid.showRowLine', 'powerb.grid.showCheckboxes', 'powerb.grid.hideHeaderColumns', 'powerb.aggrid.statusBar', 'powerb.grid.sidebarMode', 'powerb.tiles.defaultTileSize', 'powerb.aggrid.showHierarchyPanel', 'powerb.custom.viewVersion', 'fixedCompanyName', 'powerb.loader.avoidUserPassSave', 'powerb.responsive.showSecondTopBar']);
   const pvTag = k => PVK.has(k) ? '<span class="badge pvy" title="Cambiandola, l\u2019anteprima si aggiorna">Nell\u2019anteprima</span>' : '<span class="badge" title="Cambia il comportamento o dati che le schermate dell\u2019anteprima non hanno: si prova sull\u2019istanza">Solo sull\u2019istanza</span>';
   /* full: spiegazione tutta aperta e scelte grandi, per la guida */
   function optRow(o, full) {
@@ -3137,7 +3146,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
           }).join('')}</div>`;
           s += `<div class="chips">${Object.keys(S.panels).filter(n => !L.some(y => y.name === n)).map(n => `<button class="btn" data-a="madd" data-n="${n}">Aggiungi ${h(S.panels[n])}</button>`).join('')}</div>${own(FDM)}`;
         }
-        s += `<h3>Barra dei tasti</h3><div class="card">${['powerb.responsive.showSecondTopBar', 'powerb.responsive.detailedSecondTopBar'].map(k => optRow(ALL.get(k))).join('')}</div>`;
+        s += `<h3>Barra dei tasti</h3><p><small>Senza \u00abTasti funzione in alto su mobile\u00bb il motore non crea la barra sotto il titolo: i tasti stanno solo nel menu \u2630 e nessuna regola CSS li fa comparire.</small></p><div class="card">${['powerb.responsive.showSecondTopBar', 'powerb.responsive.detailedSecondTopBar'].map(k => optRow(ALL.get(k))).join('')}</div>`;
       } else if (!r.value || !r.value.panels) s += '<div class="card empty">La descrizione dei pannelli manca o contiene codice. Modificala da Codice.</div>';
       else {
         const list = zoneN.flatMap(([k]) => (Array.isArray(r.value.panels[k]) ? r.value.panels[k] : []).map((x, i, a) => ({ z: k, i, x, n: a.length })));
@@ -3332,6 +3341,14 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       } else {
         const b = C.balanced(t, true);
         if (!b.ok) add('err', 'Parentesi non bilanciate: da qui in poi le regole non valgono.', p, b.line);
+        /* una classe del motore scritta senza il punto (es. mobile-header-row2) non trova nessun elemento */
+        for (const r of b.ok ? C.parseCss(t) : []) {
+          const raw = t.slice(r.s, r.a).replace(/\{$/, ''), parts = C.splitSel(r.sel), bad = parts.filter(q => /^[a-z][a-z0-9]*(-[a-z0-9]+)+(?=[\s.:#[>+~]|$)/i.test(q.trim()));
+          if (!bad.length) continue;
+          const fixed = parts.map(q => bad.includes(q) ? '.' + q.trim() : q).join(',');
+          add('warn', `Il selettore \u00ab${bad[0].trim().slice(0, 60)}\u00bb comincia con una classe senza il punto davanti: la regola non vale per nessun elemento.`, p, t.slice(0, r.s).split('\n').length,
+            () => setText(p, F(p).text.slice(0, r.s) + raw.replace(/\S[\s\S]*?(?=\s*$)/, fixed) + F(p).text.slice(r.a - (t.slice(r.s, r.a).endsWith('{') ? 1 : 0))), 'Aggiungi il punto');
+        }
         for (const u of C.cssUrls(t)) {
           const c = C.toCustom(u.url);
           if (/^\.\.custom\//i.test(u.url)) add('warn', `Nel percorso ${u.url} manca una barra dopo i due punti: l\u2019immagine non si vede.`, p, u.line, () => setText(p, F(p).text.split(u.url).join('../' + u.url.slice(2))), 'Correggi il percorso');
@@ -3352,6 +3369,13 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       if (Array.isArray(th)) for (const t of th) if (t && t.name && !find(t.name + '.css')) add('warn', `Il tema ${t.name} \u00e8 in elenco ma manca ${t.name}.css.`, p);
     }
     for (const d of devList()) if (devHas(d.k) && !(find(`custom.${d.k}_R10.js`) && find(`custom.${d.k}_R10.css`))) add('warn', `Per ${d.l} c\u2019\u00e8 solo uno dei due file: il browser segnala un 404 sull\u2019altro.`, path(find(`custom.${d.k}_R10.js`) ? 'js' : 'css', d.k), 0, () => { push(); ensure('js', d.k); ensure('css', d.k); touch(); }, 'Crea il file');
+    /* su telefoni e tablet i tasti funzione stanno sotto il titolo solo con showSecondTopBar; altrimenti solo nel menu */
+    const SB = 'powerb.responsive.showSecondTopBar', noBar = devList().filter(d => devHas(d.k) && d.t !== 'pc' && V(SB, d.k) !== true);
+    if (noBar.length) {
+      const own = noBar.filter(d => gj(SB, d.k).own), noMenu = noBar.filter(d => { const fm = gj(FDM, d.k).value; return Array.isArray(fm) && !fm.some(y => y && y.name === 'fkeys'); });
+      add('warn', `${noBar.map(d => d.l).join(', ')}: i tasti funzione non compaiono sotto il titolo, solo nel menu \u2630${noMenu.length ? ` (${noMenu.map(d => d.l).join(', ')}: nemmeno l\u00ec, manca nei pannelli mobile)` : ''}. Serve \u00abTasti funzione in alto su mobile\u00bb (${SB} = true): il CSS da solo non li fa comparire.`, own.length ? path('js', own[0].k) : JS, 0,
+        () => { const k0 = scope; if (noBar.length > own.length) { scope = ''; wj(SB, true); } for (const d of own) { scope = d.k; wj(SB, true); } scope = k0; }, own.length && own.length === noBar.length ? 'Attiva nei dispositivi' : 'Attiva');
+    }
     for (const d of devList()) if (devHas(d.k)) {
       const r = dups(d.k).L; if (!r.length) continue;
       const ex = r.slice(0, 3).map(x => x.k.replace(/^powerb\./, '') + ' = ' + x.v).join('; ') + (r.length > 3 ? '; \u2026' : '');
@@ -3882,7 +3906,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     if (V('powerb.custom.viewVersion') === 'embedded') zones = { top2: [], left1: [], right1: [] };
     const tl = (Array.isArray(gj(TH).value) ? gj(TH).value : []).map(x => x.name), tn = ['SWhite', ...tl].find(n => find(n + '.css')) || 'SWhite', tf = find(tn + '.css');
     pv = globalThis.Preview.draw($('#pv'), { view, mob, demo: dm, css: local(t), theme: tf ? local(txt(tf)) : '', themeName: tn, lang: 'it-IT', zones, ctx, top: lg ? boxPv('loginTopBox') : null, bottom: lg ? boxPv('loginBottomBox') : null, side: lg ? boxPv('loginSideBox') : null, company: V('fixedCompanyName') || '',
-      opt: { version: +V('powerb.grid.version'), row: on('powerb.grid.showRowLine'), chk: on('powerb.grid.showCheckboxes'), head: V('powerb.grid.hideHeaderColumns') !== true, status: on('powerb.aggrid.statusBar'), side: V('powerb.grid.sidebarMode'), tile: V('powerb.tiles.defaultTileSize'), ger: on('powerb.aggrid.showHierarchyPanel'), nosave: V('powerb.loader.avoidUserPassSave') === true } });
+      opt: { version: +V('powerb.grid.version'), row: on('powerb.grid.showRowLine'), chk: on('powerb.grid.showCheckboxes'), head: V('powerb.grid.hideHeaderColumns') !== true, status: on('powerb.aggrid.statusBar'), side: V('powerb.grid.sidebarMode'), tile: V('powerb.tiles.defaultTileSize'), ger: on('powerb.aggrid.showHierarchyPanel'), nosave: V('powerb.loader.avoidUserPassSave') === true, row2: V('powerb.responsive.showSecondTopBar') === true } });
     for (const d of docs()) d.querySelectorAll('[data-pbst]').forEach(x => x.removeAttribute('data-pbst'));
     const ads = adsOn().filter(([id]) => id !== 'avviso' || view === 'login' || sec === 'addon');
     for (const d of docs()) {
@@ -4220,6 +4244,24 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     fix(d) { checks()[+d.i].fix(); render(); }, zip: doZip, dir: doDir
   };
   const VIS = S.vis.flatMap(g => g[1]);
+  /* \u00abVisibile\u00bb e \u00abNascosto\u00bb devono vincere davvero: se nell'anteprima un'altra regola (uno stile pronto, un !important
+     del generale o del dispositivo) decide ancora il contrario, la scelta si riscrive con :not(#_) davanti finche' vince */
+  const VB = n => ':root' + ':not(#_)'.repeat(n) + ' ';
+  function forceVis(x, v) {
+    const f = F(path('css')), props = [['display', x.show, 'none']].concat(x.also ? [[x.also[0], x.also[2], x.also[1]]] : []);
+    const boosted = n => C.splitSel(x.sel).map(q => VB(n) + q).join(',');
+    for (let n = 1; n <= 5; n++) for (const [pr] of props) if (C.getCss(f.text, boosted(n), pr) !== null) f.text = C.setCss(f.text, boosted(n), pr, null);
+    draw();
+    if (v !== '0' && v !== '1') return;
+    const hide = v === '0', bad = () => docs().flatMap(d => { try { return [...d.querySelectorAll(x.sel)]; } catch (e) { return []; } })
+      .some(e => { const c = e.ownerDocument.defaultView.getComputedStyle(e); return hide ? c.display !== 'none' && !(x.also && c[x.also[0]] === x.also[1]) : c.display === 'none' || !!(x.also && c[x.also[0]] === x.also[1]); });
+    if (!bad()) return;
+    for (let n = 1; n <= 5; n++) {
+      for (const [pr, on, off] of props) { if (n > 1) f.text = C.setCss(f.text, boosted(n - 1), pr, null); f.text = C.setCss(f.text, boosted(n), pr, hide ? off : on, true); }
+      touch(); draw(); if (!bad()) { toast(`Un\u2019altra regola pi\u00f9 forte lo ${hide ? 'mostrava' : 'nascondeva'}: la scelta \u00e8 stata scritta con pi\u00f9 forza.`); return; }
+    }
+    toast('Nell\u2019anteprima non cambia: lo decide il motore, non il CSS. Controlla le opzioni di questa parte.');
+  }
   async function themeFiles(l) {
     const c = l.find(f => /\.css$/i.test(f.name)), j = l.find(f => /\.json$/i.test(f.name)), nm = f => f.name.replace(/\.\w+$/, '');
     if (!l.length) return;
@@ -4305,7 +4347,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     else if (d.el || d.dm || d.lm) render();
     else if (d.vis) {
       const x = VIS.find(y => y.id === d.vis), v = t.value;
-      wc([[x.sel, 'display', v === '0' ? 'none' : v === '1' && scope ? x.show : null]].concat(x.also ? [[x.sel, x.also[0], v === '0' ? x.also[1] : v === '1' && scope ? x.also[2] : null]] : [])); render();
+      wc([[x.sel, 'display', v === '0' ? 'none' : v === '1' && scope ? x.show : null]].concat(x.also ? [[x.sel, x.also[0], v === '0' ? x.also[1] : v === '1' && scope ? x.also[2] : null]] : []));
+      forceVis(x, v); render();
     } else if (t.id === 'font') { wc([[S.FONT, 'font-family', t.value || (scope ? 'Segoe UI, Helvetica Neue, sans-serif' : null)]]); render(); }
     else if (t.id === 'lbl') { lbl = t.value; render(); }
     else if (t.id === 'lbk') {

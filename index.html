@@ -387,6 +387,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
 .cru{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}.cru>b{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut,#6b7280);flex:none}
 .badge.pvy{background:#15803d1a;color:var(--ok)}
+.ck li>.g{flex:1 1 calc(100% - 92px)}.ck li>.btn{margin-left:84px}.ck li>.btn+.btn{margin-left:0}.ck code{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1310,7 +1311,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       { id: 'icric', l: 'Icone nella ricerca del menu', sel: 'span.k-menu-link img', show: 'inline' },
       { id: 'cal', l: 'Calendario nei campi data', sel: '.k-datepicker button,.k-datepicker .k-select', show: 'block' },
       { id: 'calc', l: 'Calendario nelle schede', sel: '.card .k-datepicker button,.card .k-datepicker .k-select', show: 'block' },
-      { id: 'azie', l: 'Nome azienda nel titolo', sel: '.application-title-text-company', show: 'inline' }]],
+      { id: 'azie', l: 'Nome azienda nel titolo', sel: '.application-title-text-company', show: 'inline' },
+      { id: 'fkmob', l: 'Tasti funzione sotto il titolo (smartphone e tablet)', sel: '.mobile-header-row2 .panel-comp ul', show: 'flex' }]],
     ['Griglie', [
       { id: 'fab', l: 'Pulsante di ricerca nelle griglie', sel: 'span#wgFAB', show: 'inline', also: ['visibility', 'hidden', 'visible'] },
       { id: 'imb', l: 'Imbuto dei filtri (v2)', sel: 'a.k-grid-filter', show: 'inline-flex' },
@@ -2726,7 +2728,10 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     if (!files.has(CSS)) { files.set(CSS, { ...stdFile(CSS), ref: null }); msg += ' Mancava custom_R10.css: ho messo quello standard.'; }
     const dirs = root.split('/').filter(Boolean);
     start(dirs.filter(d => !/^custom$/i.test(d)).pop() || '', false, files);
-    openP(); toast(msg);
+    openP();
+    const ck = checks().filter(c => c.l !== 'info');
+    if (ck.length) { sec = 'controlli'; render(); msg += ` Trovati ${ck.length} punti da controllare: li vedi qui.`; }
+    toast(msg);
   }
   async function dropped(e) {
     const ent = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean), list = [];
@@ -3219,6 +3224,13 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       return `<h2>Codice</h2><p>Per quello che non \u00e8 fra i comandi. Le altre sezioni leggono subito quello che scrivi qui.</p><div class="tabs"><select id="cf" aria-label="File">${L.map(p => `<option ${p === codeF ? 'selected' : ''} value="${h(p)}">${h(p)}${changed(p) ? ' (modificato)' : ''}</option>`).join('')}</select><button class="btn" data-a="diff" aria-pressed="${showDiff}">Differenze</button></div>
         ${showDiff ? `<div class="card diff">${diffHtml(F(codeF).ref || '', out(codeF))}</div>` : `<textarea id="code" spellcheck="false" aria-label="Contenuto del file">${h(out(codeF))}</textarea><div id="cst">${codeState(codeF)}</div>`}`;
     },
+    controlli() {
+      const ck = checks(), nf = ck.filter(c => c.fix).length, hid = hiddenScan();
+      return `<h2>Controlli</h2><p>Tutto quello che lo studio trova nei file del cliente: errori, impostazioni che non hanno effetto e regole che nascondono parti dell\u2019applicazione. Si aggiorna a ogni modifica.</p>
+        ${nf > 1 ? `<p><button class="btn pri" data-a="fixall">Correggi tutto (${nf})</button></p>` : ''}${ckList(ck)}
+        <h3>Cosa nasconde questa custom</h3><p><small>Regole con <code>display: none</code> o <code>visibility: hidden</code> che, nelle schermate dell\u2019anteprima, cadono su elementi del motore. Se una parte non si vede, parti da qui.</small></p>
+        ${hid.length ? `<div class="card"><ul class="lst ck">${hid.map((x, i) => `<li class="info"><b>${h(x.where)}</b><span class="g"><code>${h(x.sel.slice(0, 110))}</code><small>${h(x.what)} \u00b7 ${h(x.f)}, riga ${x.n}</small></span><button class="btn" data-a="hidv" data-i="${i}">Vedi</button><button class="btn" data-a="hidl" data-i="${i}">Vai alla riga</button></li>`).join('')}</ul></div>` : '<div class="card empty">Nessuna regola nasconde elementi delle schermate.</div>'}`;
+    },
     esporta() {
       const ck = checks(), err = ck.filter(c => c.l === 'err').length, fl = exportList(), jk = [...P.files.keys()].filter(junk), d = diffStd();
       const T = { err: 'Errore', warn: 'Attenzione', info: 'Nota' };
@@ -3230,7 +3242,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
         ${exOpt.m === 'dev' ? sel('exd', devList().filter(x => devHas(x.k)).map(x => [x.k, `${x.l} (${x.k})`]), exOpt.dev, 'aria-label="Dispositivo"') : ''}
         ${exOpt.m === 'all' && jk.length ? `<label><input type="checkbox" id="exj" ${exOpt.junk ? 'checked' : ''}><span>Anche ${jk.length} copie e file di sistema (Thumbs.db, .old)</span></label>` : ''}</div>
         </div><div class="row">${canDir() ? `<button class="btn pri" data-a="dir" ${fl.length ? '' : 'disabled'}>Salva ${fl.length} file sul PC</button>` : ''}<button class="btn ${canDir() ? '' : 'pri'}" data-a="zip" ${fl.length ? '' : 'disabled'}>Scarica come ZIP</button>${canDir() ? '' : '<small>Per salvare i file in una cartella apri il tool in Chrome o Edge da un indirizzo https.</small>'}</div></div>
-        <h3>Controlli</h3><div class="card"><ul class="lst ck">${ck.length ? ck.map((c, i) => `<li class="${c.l}"><b>${T[c.l]}</b><span class="g">${h(c.t)}${c.f ? `<small>${h(c.f)}${c.n ? ', riga ' + c.n : ''}</small>` : ''}</span>${c.f && c.n ? `<button class="btn" data-a="line" data-i="${i}">Vai alla riga</button>` : ''}${c.fix ? `<button class="btn" data-a="fix" data-i="${i}">${h(c.fl || 'Correggi')}</button>` : ''}</li>`).join('') : '<li>Tutto a posto.</li>'}</ul></div>
+        <h3>Controlli</h3>${ckList(ck)}
         <h3>Confronto con lo standard</h3>${d.length ? det('std', 'Impostazioni diverse dalla custom standard', d.length, d.map(x => `<div class="row"><div class="g"><span class="t">${h(x.o.l)}</span><small>${x.a.expr ? 'codice' : h(show(x.o, x.va))}, nello standard ${h(show(x.o, x.vb))}</small></div><button class="lnk" data-a="al" data-k="${h(x.o.k)}">Allinea</button></div>`).join('') + '<div class="row"><button class="btn" data-a="alall">Allinea tutte</button></div>') : '<div class="card empty">Tutte le impostazioni sono uguali allo standard.</div>'}
         <h3>File</h3>${det('fl', 'File esportati', fl.length, `<ul class="lst">${fl.slice(0, 200).map(p => `<li><code class="g">custom/${h(p)}</code><small>${F(p).ref === null ? 'nuovo' : changed(p) ? 'modificato' : ''}</small></li>`).join('')}</ul>`)}
         <h3>Come caricarla</h3><p>Salva una copia della cartella <code>custom</code> del cliente, copia il contenuto della cartella <code>custom</code> esportata in <code>/webgate400/&lt;HTMLEdition&gt;/custom/</code> e ricarica il browser con Ctrl+F5. In <code>RIEPILOGO.txt</code> trovi le modifiche.</p>`;
@@ -3328,7 +3340,47 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     else if (p.endsWith('.json')) try { JSON.parse(F(p).text); } catch (e) { m = e.message; }
     return m ? `<div class="note">Errore: ${h(m)}</div>` : '<small>Sintassi corretta</small>';
   }
+  const CKT = { err: 'Errore', warn: 'Attenzione', info: 'Nota' };
+  const ckList = ck => `<div class="card"><ul class="lst ck">${ck.length ? ck.map((c, i) => `<li class="${c.l}"><b>${CKT[c.l]}</b><span class="g">${h(c.t)}${c.f ? `<small>${h(c.f)}${c.n ? ', riga ' + c.n : ''}</small>` : ''}</span>${c.f && c.n ? `<button class="btn" data-a="line" data-i="${i}">Vai alla riga</button>` : ''}${c.fix ? `<button class="btn" data-a="fix" data-i="${i}">${h(c.fl || 'Correggi')}</button>` : ''}</li>`).join('') : '<li>Tutto a posto.</li>'}</ul></div>`;
+  /* le schermate catturate senza stili, per sapere su quali elementi cadono i selettori */
+  const shotD = new Map();
+  const shotDoc = k => { if (!shotD.has(k)) { const v = globalThis.SHOTS.views[k], d = new DOMParser().parseFromString('<!DOCTYPE html><html><body>' + v.t + (v.p ? v.p.t : '') + '</body></html>', 'text/html'); for (const [a, x] of Object.entries(v.b || {})) d.body.setAttribute(a, x); shotD.set(k, d); } return shotD.get(k); };
+  const HV = [['login', 'login', 'Login'], ['dash', 'dash', 'Dashboard'], ['prog', 'prog', 'Programma'], ['tiles', 'tiles', 'Tiles'], ['menu', 'menu', 'Menu'], ['mprog', 'prog', 'Programma su smartphone'], ['mlogin', 'login', 'Login su smartphone']];
+  let hidK = '', hidL = [];
+  function hiddenScan() {
+    const live = [...P.files.keys()].filter(p => /^custom(\.\w+)?_R10\.css$/i.test(p)), key = live.map(p => p + F(p).text.length + F(p).text.slice(-40)).join('|');
+    if (key === hidK) return hidL;
+    const L = [];
+    for (const p of live) {
+      const t = F(p).text; if (!C.balanced(t, true).ok) continue;
+      const dk = (/^custom\.(\w+)_/i.exec(p) || [])[1], mob = dk && devOf(dk).t !== 'pc';
+      for (const r of C.parseCss(t)) {
+        if (/data-pbs|STUDIO/.test(r.sel) || !r.decls.some(d => (d.prop === 'display' && /^none$/i.test(d.value)) || (d.prop === 'visibility' && /^hidden$/i.test(d.value)))) continue;
+        const hit = [];
+        for (const [k, v, l] of HV) {
+          if (dk && (mob !== k.startsWith('m'))) continue;
+          let E = []; try { E = [...shotDoc(k).querySelectorAll(r.sel)]; } catch (e) { /* selettore non valido qui */ }
+          E = E.filter(e => !/^(IMG|SVG|I|PATH|BR|SCRIPT|STYLE|LINK|META)$/i.test(e.tagName) && !e.closest('[style*="display: none"],[style*="display:none"]'));
+          if (E.length) hit.push([v, l, E]);
+        }
+        if (!hit.length) continue;
+        const e0 = hit[0][2][0];
+        L.push({ f: p, n: t.slice(0, r.s).split('\n').length, sel: r.sel, view: hit[0][0], mob: hit[0][1].includes('smartphone'), dev: dk || '', where: hit.map(x => x[1]).join(', '), what: `${Inspect.name(e0)}${hit[0][2].length > 1 ? ` e altri ${hit[0][2].length - 1}` : ''}` });
+      }
+    }
+    hidK = key; hidL = L; return L;
+  }
+  /* la schermata mobile catturata, senza stili, per sapere su quali elementi cadono i selettori */
+  let mobD = null;
+  const mobDoc = () => { if (!mobD) { const v = globalThis.SHOTS.views.mprog; mobD = new DOMParser().parseFromString('<!DOCTYPE html><html><body>' + v.t + '</body></html>', 'text/html'); for (const [k, x] of Object.entries(v.b || {})) mobD.body.setAttribute(k, x); } return mobD; };
+  /* i controlli si rifanno solo se cambia un file: la barra laterale li chiede a ogni ridisegno */
+  let ckK = null, ckR = [];
   function checks() {
+    const k = [...P.files].map(([p, f]) => p + '\u0001' + (f.text === undefined ? (f.bytes ? f.bytes.length : 0) : f.text)).join('\u0002') + '\u0003' + (P.devs || []).map(d => d.k + d.t).join();
+    if (k !== ckK) { ckR = checks0(); ckK = k; }
+    return ckR;
+  }
+  function checks0() {
     const L = [], add = (l, t, f, n, fix, fl) => L.push({ l, t, f, n, fix, fl });
     const live = [...P.files.keys()].filter(p => /^custom(\.\w+)?_R10\.(js|css)$/i.test(p));
     for (const p of live) {
@@ -3369,6 +3421,21 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       if (Array.isArray(th)) for (const t of th) if (t && t.name && !find(t.name + '.css')) add('warn', `Il tema ${t.name} \u00e8 in elenco ma manca ${t.name}.css.`, p);
     }
     for (const d of devList()) if (devHas(d.k) && !(find(`custom.${d.k}_R10.js`) && find(`custom.${d.k}_R10.css`))) add('warn', `Per ${d.l} c\u2019\u00e8 solo uno dei due file: il browser segnala un 404 sull\u2019altro.`, path(find(`custom.${d.k}_R10.js`) ? 'js' : 'css', d.k), 0, () => { push(); ensure('js', d.k); ensure('css', d.k); touch(); }, 'Crea il file');
+    /* regole che nascondono la barra dei tasti sotto il titolo su telefoni e tablet: si provano sulla schermata mobile catturata */
+    if (devList().some(d => devHas(d.k) && d.t !== 'pc')) {
+      const md = mobDoc();
+      for (const p of live.filter(p => /css$/i.test(p) && (/^custom_R10/i.test(p) || devOf((/^custom\.(\w+)_/i.exec(p) || [])[1]).t !== 'pc'))) {
+        const t = F(p).text; if (!C.balanced(t, true).ok) continue;
+        for (const r of C.parseCss(t)) {
+          if (!r.decls.some(d => (d.prop === 'display' && /^none$/i.test(d.value)) || (d.prop === 'visibility' && /^hidden$/i.test(d.value)))) continue;
+          const parts = C.splitSel(r.sel), bad = parts.filter(q => { let L = []; try { L = [...md.querySelectorAll(q)]; } catch (e) { /* selettore non valido qui */ } return L.some(e => e.closest('.mobile-header-row2') && e.tagName !== 'IMG') && !/:not\(\.mobile-header-row2/.test(q); });
+          if (!bad.length) continue;
+          const head = t.slice(r.s, r.a).replace(/\{$/, ''), fixed = parts.map(q => (bad.includes(q) ? q.trim() + ':not(.mobile-header-row2 *)' : q.trim())).join(',\n');
+          add('warn', `La regola \u00ab${bad[0].trim().slice(0, 70)}\u00bb { display: none } nasconde anche i tasti funzione sotto il titolo su smartphone e tablet.`, p, t.slice(0, r.s).split('\n').length,
+            () => { const u = F(p).text; if (u.slice(r.s, r.a).replace(/\{$/, '') === head) setText(p, u.slice(0, r.s) + head.replace(/\S[\s\S]*?(?=\s*$)/, fixed) + u.slice(r.a - 1)); }, 'Escludi la barra dei tasti');
+        }
+      }
+    }
     /* su telefoni e tablet i tasti funzione stanno sotto il titolo solo con showSecondTopBar; altrimenti solo nel menu */
     const SB = 'powerb.responsive.showSecondTopBar', noBar = devList().filter(d => devHas(d.k) && d.t !== 'pc' && V(SB, d.k) !== true);
     if (noBar.length) {
@@ -3393,7 +3460,11 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
       const x = ev(a), y = b ? ev(b) : '#ffffff';
       if (x && y && contrast(x, y) < 2.8) add('warn', t, CSS);
     }
-    return L.sort((a, b) => 'ewi'.indexOf(a.l[0]) - 'ewi'.indexOf(b.l[0]));
+    /* lo stesso avviso sullo stesso file (es. un'immagine mancante usata in piu' righe) compare una volta sola */
+    const M = new Map();
+    for (const c of L) { const k = c.l + '|' + c.t + '|' + c.f; const o = M.get(k); if (o) { o.more = (o.more || 0) + 1; continue; } M.set(k, c); }
+    const R = [...M.values()].map(c => (c.more ? { ...c, t: `${c.t.replace(/\.$/, '')} (in ${c.more + 1} righe).` } : c));
+    return R.sort((a, b) => 'ewi'.indexOf(a.l[0]) - 'ewi'.indexOf(b.l[0]));
   }
 
   /* ---------- differenze per riga ---------- */
@@ -3811,10 +3882,11 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
 
   /* ---------- disegno ---------- */
   const I = { stili: '<rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="3.5"/><path d="M3 15h8M3 19h8"/><rect x="13" y="14" width="8" height="6"/>', addon: '<path d="M10 4a2 2 0 1 1 4 0v2h4v4h1a2 2 0 1 1 0 4h-1v5H5v-5H4a2 2 0 1 1 0-4h1V6h5z"/>', undo: '<path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/>', spot: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>', tasto: '<path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/>', elemento: '<path d="m5 4 14 7-6 2-2 6z"/>', inizio: '<path d="M5 3v18M5 4h13l-3 4 3 4H5"/>', loghi: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-5 5 6"/>', temi: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/>', marchio: '<path d="M12 3 4 7v6c0 4 3.5 7 8 8 4.5-1 8-4 8-8V7z"/>', colori: '<path d="M12 3s7 7 7 11.5a7 7 0 0 1-14 0C5 10 12 3 12 3z"/>', login: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M11 4v16M14 9h3M14 13h3"/>', forme: '<path d="M4 20V10a6 6 0 0 1 6-6h10M4 20h16V4"/>', opzioni: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', pannelli: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9v11M16 9v11M3 9h18"/>', classi: '<path d="M9 4c-3 0-2 7-5 8 3 1 2 8 5 8M15 4c3 0 2 7 5 8-3 1-2 8-5 8"/>', dispositivi: '<rect x="3" y="5" width="12" height="11" rx="1.5"/><rect x="15" y="9" width="6" height="11" rx="1.5"/><path d="M6 20h6"/>', codice: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>', esporta: '<path d="M12 4v11M7.5 11l4.5 4.5L16.5 11M4 20h16"/>', home: '<path d="M4 11 12 4l8 7v9H4z"/>' };
-  const NAV = [['elemento', 'Modifica'], ['guida', 'Guida'], ['stili', 'Tutti gli stili'], ['addon', 'Add-on'], ['loghi', 'Immagini'], ['marchio', 'Marchio'], ['colori', 'Tutti i colori'], ['forme', 'Tutte le misure'], ['login', 'Login'], ['opzioni', 'Opzioni'], ['pannelli', 'Pannelli'], ['temi', 'Temi'], ['dispositivi', 'Dispositivi'], ['classi', 'Classi CSS'], ['codice', 'Codice'], ['esporta', 'Esporta'], ['modifiche', 'Modifiche']];
-  const MENU = ['Principale', ['elemento', 'Modifica', ['elemento']], ['inizio', 'Guida', ['guida']], ['marchio', 'Marchio', ['marchio']], ['loghi', 'Immagini', ['loghi']], ['login', 'Login', ['login']], 'Strumenti', ['addon', 'Add-on', ['addon']], ['opzioni', 'Funzioni', ['opzioni', 'pannelli', 'temi']], ['dispositivi', 'Dispositivi', ['dispositivi']], ['codice', 'Avanzate', ['stili', 'colori', 'forme', 'classi', 'codice']], 0, ['esporta', 'Esporta', ['esporta', 'modifiche']]];
+  const NAV = [['controlli', 'Controlli'], ['elemento', 'Modifica'], ['guida', 'Guida'], ['stili', 'Tutti gli stili'], ['addon', 'Add-on'], ['loghi', 'Immagini'], ['marchio', 'Marchio'], ['colori', 'Tutti i colori'], ['forme', 'Tutte le misure'], ['login', 'Login'], ['opzioni', 'Opzioni'], ['pannelli', 'Pannelli'], ['temi', 'Temi'], ['dispositivi', 'Dispositivi'], ['classi', 'Classi CSS'], ['codice', 'Codice'], ['esporta', 'Esporta'], ['modifiche', 'Modifiche']];
+  const MENU = ['Principale', ['controlli', 'Controlli', ['controlli']], ['elemento', 'Modifica', ['elemento']], ['inizio', 'Guida', ['guida']], ['marchio', 'Marchio', ['marchio']], ['loghi', 'Immagini', ['loghi']], ['login', 'Login', ['login']], 'Strumenti', ['addon', 'Add-on', ['addon']], ['opzioni', 'Funzioni', ['opzioni', 'pannelli', 'temi']], ['dispositivi', 'Dispositivi', ['dispositivi']], ['codice', 'Avanzate', ['stili', 'colori', 'forme', 'classi', 'codice']], 0, ['esporta', 'Esporta', ['esporta', 'modifiche']]];
   const VIEW = { loghi: 'login', marchio: 'prog', temi: 'prog', colori: 'prog', login: 'login', forme: 'prog', opzioni: 'prog', pannelli: 'prog', dispositivi: 'prog', addon: 'prog' };
-  const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
+  I.controlli = '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>';
+  const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || ''}</svg>`;
 
   function render() {
     if (!P) return;
@@ -3828,7 +3900,7 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     if (id) { const e = document.getElementById(id); if (e) { quiet = true; e.focus({ preventScroll: true }); quiet = false; if (pos !== null) e.setSelectionRange(pos, pos); } }
     nav(); pvbar(); drawSoon(); hist(); if (bgO) bgPaint();
   }
-  const NOSC = /^(dispositivi|codice|esporta|modifiche|addon)$/;
+  const NOSC = /^(dispositivi|codice|esporta|modifiche|addon|controlli)$/;
   function scopeBar() {
     const f = k => (k ? `custom.${k}_R10` : 'custom_R10');
     return `<div id="scope" class="${scope ? 'on' : ''}"><label for="scp">Stai configurando</label>${sel('scp', [['', 'Tutti i dispositivi']].concat(devList().map(d => [d.k, `${d.l} (${d.k})`])), scope)}${scope ? `<small>Si salvano solo le differenze dal generale, in <code>${f(scope)}</code></small>` : ''}</div>`;
@@ -3839,8 +3911,8 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
   }
   const hist = () => { $('#undo').disabled = !undo.length; $('#redo').disabled = !redo.length; };
   function nav() {
-    const bad = checks().filter(c => c.l === 'err').length;
-    $('#rail').innerHTML = `<button class="ham" data-a="mini" aria-label="Allarga o stringi il menu" title="Allarga o stringi il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand">PowerB <span>Studio</span></div><button data-a="home" title="Progetti">${ic('home')}<span>Progetti</span></button>` + MENU.map(n => typeof n === 'string' ? `<div class="sect">${n}</div>` : n ? `<button ${n[0] === 'esporta' ? 'class="out" ' : ''}title="${n[1]}" data-a="go" data-s="${n[2][0]}" aria-current="${n[2].includes(sec)}">${ic(n[0])}<span>${n[1]}</span>${n[0] === 'esporta' && bad ? `<i class="bad">${bad}</i>` : ''}</button>` : '<span class="sp"></span>').join('');
+    const bad = checks().filter(c => c.l !== 'info').length;
+    $('#rail').innerHTML = `<button class="ham" data-a="mini" aria-label="Allarga o stringi il menu" title="Allarga o stringi il menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand">PowerB <span>Studio</span></div><button data-a="home" title="Progetti">${ic('home')}<span>Progetti</span></button>` + MENU.map(n => typeof n === 'string' ? `<div class="sect">${n}</div>` : n ? `<button ${n[0] === 'esporta' ? 'class="out" ' : ''}title="${n[1]}" data-a="go" data-s="${n[2][0]}" aria-current="${n[2].includes(sec)}">${ic(n[0])}<span>${n[1]}</span>${n[0] === 'controlli' && bad ? `<i class="bad">${bad}</i>` : ''}</button>` : '<span class="sp"></span>').join('');
   }
   /* misure dell'anteprima per formato */
   const SIZE = { pc: null, tel: [390, 800], tab7: [600, 960], tab: [810, 1080], pda: [360, 640] };
@@ -4241,7 +4313,18 @@ dialog{border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh2)}dia
     alall() { let t = js(); for (const x of diffStd()) t = C.setJs(t, x.o.k, x.b.set ? x.b.value : undefined); put(JS, t); },
     diff() { showDiff = !showDiff; render(); },
     line(d) { const c = checks()[+d.i]; toLine(c.f, c.n); }, goline(d) { toLine(path('css'), +d.n); },
-    fix(d) { checks()[+d.i].fix(); render(); }, zip: doZip, dir: doDir
+    fix(d) { checks()[+d.i].fix(); render(); },
+    fixall() {
+      push(); const done = new Set(); let n = 0;
+      for (let k = 0; k < 60; k++) { const c = checks().find(x => x.fix && !done.has(x.t)); if (!c) break; done.add(c.t); const u0 = undo.length; c.fix(); while (undo.length > u0) undo.pop(); n++; }
+      touch(); render(); toast(n === 1 ? 'Una correzione fatta.' : n + ' correzioni fatte: le trovi in Modifiche e si annullano con un solo Annulla.');
+    },
+    hidl(d) { const x = hiddenScan()[+d.i]; toLine(x.f, x.n); },
+    hidv(d) {
+      const x = hiddenScan()[+d.i], m = devList().find(y => devHas(y.k) && y.t !== 'pc'), to = x.dev || (x.mob ? (isMob() ? scope : m && m.k) : '');
+      if (to !== undefined && to !== scope) { setScope(to); E = null; }
+      view = x.view; pvbar(); render(); draw();
+    }, zip: doZip, dir: doDir
   };
   const VIS = S.vis.flatMap(g => g[1]);
   /* \u00abVisibile\u00bb e \u00abNascosto\u00bb devono vincere davvero: se nell'anteprima un'altra regola (uno stile pronto, un !important
